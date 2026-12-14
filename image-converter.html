@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBERKIT // IMAGE CONVERTER — 13-Format Neural Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Chakra Petch', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            cyber: {
+              bg: '#04050d',
+              panel: '#0a0d1f',
+              card: '#0e132b',
+              cyan: '#00f0ff',
+              magenta: '#ff2d95',
+              yellow: '#faff00',
+              violet: '#8b5cff',
+              emerald: '#10b981'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --cyber-bg: #04050d;
+      --cyber-panel: #0a0d1f;
+      --cyber-card: #0e132b;
+      --cyber-cyan: #00f0ff;
+      --cyber-magenta: #ff2d95;
+      --cyber-yellow: #faff00;
+      --cyber-violet: #8b5cff;
+    }
+
+    body {
+      background-color: #04050d;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(0, 240, 255, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(255, 45, 149, 0.08), transparent 38%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+    }
+
+    /* Scanline halus khas CyberKit */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 240, 255, 0.015) 4px
+      );
+    }
+
+    /* Potongan sudut (Chamfered Clip-Path) ala CyberKit */
+    .cyber-panel {
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    .cyber-card {
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+
+    .cyber-btn {
+      clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+      transition: all 0.18s ease;
+    }
+
+    .cyber-btn-cyan {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(139, 92, 255, 0.18));
+      border: 1px solid rgba(0, 240, 255, 0.65);
+      color: #00f0ff;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.16);
+    }
+    .cyber-btn-cyan:hover:not(:disabled) {
+      background: #00f0ff;
+      color: #04050d;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.55);
+    }
+
+    .cyber-btn-magenta {
+      background: rgba(255, 45, 149, 0.12);
+      border: 1px solid rgba(255, 45, 149, 0.6);
+      color: #ff6eb4;
+    }
+    .cyber-btn-magenta:hover:not(:disabled) {
+      background: #ff2d95;
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(255, 45, 149, 0.45);
+    }
+
+    .cyber-tag {
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    }
+
+    /* Slider Neon Cyber */
+    input[type="range"].styled-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    input[type="range"].styled-range::-webkit-slider-runnable-track {
+      height: 6px;
+      background: rgba(0, 240, 255, 0.18);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+    input[type="range"].styled-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 22px;
+      background: #00f0ff;
+      border: 2px solid #04050d;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      margin-top: -9px;
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    input[type="range"].styled-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #faff00;
+      box-shadow: 0 0 14px rgba(250, 255, 0, 0.9);
+    }
+    input[type="range"].styled-range:focus-visible::-webkit-slider-thumb {
+      outline: 2px solid #ff2d95;
+      outline-offset: 2px;
+    }
+
+    /* Pola checkerboard transparan versi gelap */
+    .checkerboard {
+      background-color: #070a18;
+      background-image:
+        linear-gradient(45deg, #111836 25%, transparent 25%),
+        linear-gradient(-45deg, #111836 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #111836 75%),
+        linear-gradient(-45deg, transparent 75%, #111836 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    /* Slider perbandingan Before / After */
+    .compare-stage {
+      position: relative;
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+    .compare-before-clip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #00f0ff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.95);
+      cursor: ew-resize;
+      z-index: 20;
+    }
+    .compare-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      background: #0a0d1f;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.65);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    }
+
+    /* Input & Select bergaya HUD Cyber */
+    .cyber-input {
+      background-color: rgba(4, 5, 13, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: #f1f5f9;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cyber-input:focus {
+      outline: none;
+      border-color: #00f0ff;
+      box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.18);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #04050d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.28);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 240, 255, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyber-cyan selection:text-cyber-bg">
+
+  <!-- Top HUD Header (CyberKit Style) -->
+  <header class="sticky top-0 z-30 bg-[#04050d]/90 backdrop-blur-md border-b border-cyan-500/25">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Tombol Kembali ke CyberKit Hub -->
+        <a href="index.html" aria-label="Kembali ke CyberKit Hub"
+          class="cyber-btn min-h-[44px] px-3 bg-cyan-500/10 border border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-400/20 text-cyan-300 flex items-center gap-2 shrink-0 text-xs font-mono font-bold tracking-wider">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span class="hidden sm:inline">HUB</span>
+        </a>
+
+        <!-- Ikon Module -->
+        <div class="cyber-card w-11 h-11 bg-gradient-to-br from-cyan-500/25 to-fuchsia-500/25 border border-cyan-400/60 text-cyan-300 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.2)] shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-fuchsia-400 hidden md:inline">CYBERKIT // MODULE</span>
+            <h1 class="font-display font-bold text-base sm:text-lg tracking-wider text-white uppercase truncate">
+              IMAGE <span class="text-cyber-cyan">CONVERTER</span>
+            </h1>
+            <span class="cyber-tag px-2 py-0.5 text-[10px] font-mono font-bold bg-yellow-400/15 border border-yellow-300/50 text-yellow-300 hidden sm:inline">
+              v13.0 LOCAL
+            </span>
+          </div>
+          <p data-i18n="tagline" class="text-[11px] font-mono text-slate-400 truncate">
+            13 FORMAT // 100% CLIENT-SIDE ENGINE // ZERO UPLOAD
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Status Indikator Online/Local -->
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#0a0d1f] border border-emerald-400/30 text-[11px] font-mono text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>SYS:LOCAL</span>
+        </div>
+
+        <button id="langBtn" type="button" aria-label="Ganti bahasa Indonesia atau Inggris"
+          class="cyber-btn min-h-[44px] min-w-[44px] px-3.5 border border-cyan-400/40 bg-[#0a0d1f] hover:border-cyan-300 hover:text-cyan-300 text-xs font-mono font-bold tracking-wider text-slate-200 transition">
+          ID / EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Dropzone & Base64 Input -->
+    <section aria-labelledby="uploadHeading" class="space-y-4">
+      <div id="dropzone" tabindex="0" role="button" aria-label="Area unggah gambar. Klik, seret file, atau tempel gambar dengan Ctrl+V"
+        class="cyber-panel group relative border border-dashed border-cyan-400/45 bg-[#0a0d1f]/90 hover:border-cyan-300 hover:bg-[#0e142e] p-7 sm:p-10 text-center cursor-pointer transition shadow-[0_0_30px_rgba(0,240,255,0.06)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+        <!-- Sudut Aksen Neon -->
+        <span class="pointer-events-none absolute top-2 left-3 text-[10px] font-mono tracking-widest text-cyan-400/60">[ DROPZONE // READY ]</span>
+        <span class="pointer-events-none absolute bottom-2 right-4 text-[10px] font-mono tracking-widest text-fuchsia-400/60">MAX: 30 FILES</span>
+
+        <input id="fileInput" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.ico,.svg,.heic,.heif,.tif,.tiff,image/*" class="hidden" aria-hidden="true" />
+
+        <div class="mx-auto w-16 h-16 cyber-card bg-cyan-500/10 border border-cyan-400/50 text-cyan-300 flex items-center justify-center mb-4 group-hover:scale-105 group-hover:shadow-[0_0_24px_rgba(0,240,255,0.35)] transition-all">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+
+        <h2 id="uploadHeading" data-i18n="dropTitle" class="font-display text-lg sm:text-xl font-bold tracking-wide text-white uppercase mb-1.5">
+          Seret & lepas file gambar ke sini, atau klik untuk memilih
+        </h2>
+        <p data-i18n="dropDesc" class="text-xs sm:text-sm text-slate-400 max-w-2xl mx-auto mb-5 leading-relaxed">
+          Hingga 30 file per batch (JPG, PNG, WebP, AVIF, GIF, BMP, ICO, SVG, HEIC, TIFF). Mendukung <kbd class="px-1.5 py-0.5 text-xs font-mono font-bold bg-[#04050d] text-cyan-300 border border-cyan-400/40">Ctrl + V</kbd> untuk gambar atau teks Base64.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <span data-i18n="chooseFilesBtn" class="cyber-btn cyber-btn-cyan inline-flex items-center justify-center min-h-[44px] px-6 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider">
+            Pilih File
+          </span>
+          <button id="toggleBase64InputBtn" type="button" data-i18n="base64InputToggle"
+            class="cyber-btn inline-flex items-center justify-center min-h-[44px] px-5 border border-fuchsia-400/50 bg-fuchsia-500/10 hover:bg-fuchsia-500/25 text-fuchsia-300 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider transition">
+            Input Base64
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Input Base64 -->
+      <div id="base64InputPanel" class="hidden cyber-panel bg-[#0a0d1f] border border-fuchsia-400/40 p-4 sm:p-5 shadow-lg space-y-3">
+        <label for="base64Textarea" data-i18n="base64InputLabel" class="block text-xs font-mono uppercase tracking-wider text-fuchsia-300 font-semibold">
+          Tempel Data URL (data:image/...) atau string Base64 murni
+        </label>
+        <textarea id="base64Textarea" rows="3" placeholder="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+          class="cyber-input w-full p-3 text-xs sm:text-sm font-mono"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <input id="base64NameInput" type="text" placeholder="nama-gambar (opsional)"
+            class="cyber-input min-h-[44px] px-3.5 text-sm font-mono" />
+          <button id="importBase64Btn" type="button" data-i18n="importBase64Btn"
+            class="cyber-btn cyber-btn-cyan min-h-[44px] px-5 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider">
+            Konversi Base64 ke Antrean
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pengaturan Konversi -->
+    <section aria-labelledby="settingsHeading" class="cyber-panel bg-[#0a0d1f]/95 border border-cyan-400/25 p-5 sm:p-6 shadow-[0_0_25px_rgba(0,0,0,0.6)] space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-cyan-500/20">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 bg-cyan-400 shadow-[0_0_8px_#00f0ff]"></span>
+          <h2 id="settingsHeading" data-i18n="settingsTitle" class="font-display font-bold text-base sm:text-lg tracking-wider uppercase text-white">
+            Pengaturan Konversi
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="cyber-btn inline-flex items-center gap-2 min-h-[44px] px-3.5 bg-[#04050d] border border-cyan-400/30 hover:border-cyan-400/60 text-xs font-mono text-slate-200 cursor-pointer">
+            <input id="perFileModeCheckbox" type="checkbox" class="w-4 h-4 accent-cyan-400" />
+            <span data-i18n="perFileModeLabel">Mode format per file</span>
+          </label>
+          <button id="resetPrefsBtn" type="button" data-i18n="resetBtn"
+            class="cyber-btn min-h-[44px] px-4 border border-slate-600 bg-[#04050d] hover:border-yellow-300 hover:text-yellow-300 text-xs font-mono font-bold uppercase tracking-wider text-slate-300 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Pilihan 13 Format Output (Chip / Tombol) -->
+      <div>
+        <span id="formatChipsLabel" data-i18n="targetFormatLabel" class="block text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold mb-3">
+          Format Output Utama (13 Format)
+        </span>
+        <div id="formatChipsContainer" role="group" aria-labelledby="formatChipsLabel" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Kontrol Parameter Umum -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t border-cyan-500/15">
+        <!-- Kualitas -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center">
+            <label for="qualityRange" data-i18n="qualityLabel" class="text-xs font-mono uppercase tracking-wider text-slate-300">Kualitas (JPG/WebP/AVIF)</label>
+            <span id="qualityText" class="text-sm font-mono font-bold text-yellow-300">85%</span>
+          </div>
+          <input id="qualityRange" type="range" min="10" max="100" value="85" class="styled-range w-full" />
+        </div>
+
+        <!-- Lebar & Tinggi Resize -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span data-i18n="resizeLabel" class="text-xs font-mono uppercase tracking-wider text-slate-300">Resize (px)</span>
+            <label class="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-300 cursor-pointer">
+              <input id="lockRatioCheckbox" type="checkbox" checked class="w-4 h-4 accent-cyan-400" />
+              <span data-i18n="lockRatioLabel">Kunci rasio</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="widthInput" type="number" min="1" max="12000" placeholder="Lebar" aria-label="Lebar maksimum piksel"
+              class="cyber-input min-h-[44px] px-3 text-sm font-mono" />
+            <input id="heightInput" type="number" min="1" max="12000" placeholder="Tinggi" aria-label="Tinggi maksimum piksel"
+              class="cyber-input min-h-[44px] px-3 text-sm font-mono" />
+          </div>
+        </div>
+
+        <!-- Warna Latar (JPG/BMP) -->
+        <div class="space-y-1.5">
+          <label for="bgColorInput" data-i18n="bgColorLabel" class="block text-xs font-mono uppercase tracking-wider text-slate-300">Warna Latar (JPG/BMP)</label>
+          <div class="flex items-center gap-2">
+            <input id="bgColorInput" type="color" value="#ffffff" aria-label="Pilih warna latar"
+              class="cyber-input min-h-[44px] w-14 cursor-pointer p-1" />
+            <input id="bgColorHex" type="text" value="#FFFFFF" maxlength="7" aria-label="Kode hex warna latar"
+              class="cyber-input flex-1 min-h-[44px] px-3 text-sm font-mono uppercase" />
+          </div>
+        </div>
+
+        <!-- Opsi Hapus Metadata -->
+        <div class="space-y-1.5">
+          <span data-i18n="metaLabel" class="block text-xs font-mono uppercase tracking-wider text-slate-300">Metadata</span>
+          <label class="cyber-input flex items-center gap-2.5 min-h-[44px] px-3.5 text-xs font-mono text-slate-200 cursor-pointer">
+            <input id="stripMetadataCheckbox" type="checkbox" checked class="w-4 h-4 accent-cyan-400" />
+            <span data-i18n="stripMetadataLabel">Hapus metadata (EXIF/IPTC)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Pengaturan Khusus Format Dinamis (ICO / WEBM / PDF / SVG / GIF) -->
+      <div id="formatSpecificBox" class="hidden bg-[#04050d]/90 border border-violet-500/35 p-4 space-y-4">
+        <div id="icoOptions" class="hidden space-y-2">
+          <label for="icoSizeSelect" data-i18n="icoSizeLabel" class="block text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold">Ukuran Icon ICO</label>
+          <select id="icoSizeSelect" class="cyber-input min-h-[44px] px-3.5 text-sm font-mono">
+            <option value="16">16 × 16 px</option>
+            <option value="32">32 × 32 px</option>
+            <option value="48">48 × 48 px</option>
+            <option value="64" selected>64 × 64 px</option>
+            <option value="128">128 × 128 px</option>
+            <option value="256">256 × 256 px</option>
+          </select>
+        </div>
+
+        <div id="webmOptions" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="webmDurationInput" data-i18n="webmDurationLabel" class="block text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold mb-1">Durasi per Gambar / Video (detik)</label>
+            <input id="webmDurationInput" type="number" min="0.5" max="30" step="0.5" value="2"
+              class="cyber-input w-full min-h-[44px] px-3.5 text-sm font-mono" />
+          </div>
+          <div>
+            <label for="webmFpsInput" data-i18n="webmFpsLabel" class="block text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold mb-1">Frame Rate (FPS)</label>
+            <select id="webmFpsInput" class="cyber-input w-full min-h-[44px] px-3.5 text-sm font-mono">
+              <option value="15">15 FPS</option>
+              <option value="24">24 FPS</option>
+              <option value="30" selected>30 FPS</option>
+              <option value="60">60 FPS</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="pdfOptions" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="pdfPageSizeSelect" data-i18n="pdfSizeLabel" class="block text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold mb-1">Ukuran Halaman PDF</label>
+              <select id="pdfPageSizeSelect" class="cyber-input w-full min-h-[44px] px-3.5 text-sm font-mono">
+                <option value="fit" selected>Sesuai Gambar (Fit)</option>
+                <option value="a4">A4</option>
+                <option value="letter">Letter</option>
+              </select>
+            </div>
+            <div>
+              <label for="pdfOrientationSelect" data-i18n="pdfOrientLabel" class="block text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold mb-1">Orientasi</label>
+              <select id="pdfOrientationSelect" class="cyber-input w-full min-h-[44px] px-3.5 text-sm font-mono">
+                <option value="auto" selected>Otomatis</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </div>
+            <div>
+              <label for="pdfMarginInput" data-i18n="pdfMarginLabel" class="block text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold mb-1">Margin (mm)</label>
+              <input id="pdfMarginInput" type="number" min="0" max="50" value="10"
+                class="cyber-input w-full min-h-[44px] px-3.5 text-sm font-mono" />
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-2 min-h-[44px] text-xs font-mono text-slate-200 cursor-pointer">
+            <input id="pdfMergeAllCheckbox" type="checkbox" checked class="w-4 h-4 accent-cyan-400" />
+            <span data-i18n="pdfMergeLabel">Gabungkan semua gambar dalam batch menjadi satu file PDF</span>
+          </label>
+        </div>
+
+        <div id="svgNoteBox" class="hidden text-xs font-mono text-yellow-200 bg-yellow-500/10 border border-yellow-400/40 p-3">
+          <span data-i18n="svgRasterNote">Catatan SVG: Output SVG membungkus gambar raster sebagai data base64 di dalam elemen &lt;image&gt; (bukan vektorisasi path otomatis). Untuk vektorisasi sejati dapat menggunakan ImageTracer.js.</span>
+        </div>
+
+        <div id="gifNoteBox" class="hidden text-xs font-mono text-cyan-200">
+          <span data-i18n="gifSingleFrameNote">Catatan GIF: Gambar diam akan di-encode menjadi GIF 1 frame menggunakan gif.js.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Bar Batch -->
+    <section id="batchBar" class="hidden cyber-panel bg-[#0a0d1f] border border-cyan-400/45 p-4 sm:p-5 shadow-[0_0_25px_rgba(0,240,255,0.12)]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p id="batchSummaryText" class="text-sm font-mono font-bold text-white"></p>
+          <p id="runtimeEngineText" class="text-xs font-mono text-cyan-300/80 mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="reconvertAllBtn" type="button" data-i18n="reconvertBtn"
+            class="cyber-btn min-h-[44px] px-4 border border-cyan-400/45 bg-[#04050d] hover:border-cyan-300 hover:text-cyan-300 text-xs font-mono font-bold uppercase tracking-wider text-slate-200 transition">
+            Konversi Ulang Semua
+          </button>
+          <button id="clearAllBtn" type="button" data-i18n="clearAllBtn"
+            class="cyber-btn cyber-btn-magenta min-h-[44px] px-4 text-xs font-mono font-bold uppercase tracking-wider">
+            Hapus Semua
+          </button>
+          <button id="downloadZipBtn" type="button" data-i18n="downloadZipBtn"
+            class="cyber-btn cyber-btn-cyan min-h-[44px] px-5 disabled:opacity-40 text-xs font-mono font-bold uppercase tracking-wider">
+            Unduh Semua (ZIP)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Hasil Konversi -->
+    <section id="itemsContainer" aria-label="Daftar hasil konversi" class="space-y-3"></section>
+
+    <!-- Matriks Kompatibilitas 13 Format -->
+    <section aria-labelledby="matrixHeading" class="cyber-panel bg-[#0a0d1f]/90 border border-cyan-400/20 p-5 sm:p-6">
+      <div class="flex items-center gap-2.5 mb-1">
+        <span class="w-2 h-2 bg-fuchsia-400 shadow-[0_0_8px_#ff2d95]"></span>
+        <h2 id="matrixHeading" data-i18n="matrixTitle" class="font-display font-bold text-base sm:text-lg tracking-wider uppercase text-white">
+          Matriks Kompatibilitas 13 Format
+        </h2>
+      </div>
+      <p data-i18n="matrixSubtitle" class="text-xs font-mono text-slate-400 mb-4">
+        Ringkasan dukungan input file/teks dan output unduhan/salinan di browser.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
+          <thead>
+            <tr class="border-b border-cyan-500/30 text-cyan-300 uppercase text-[11px] tracking-wider">
+              <th class="py-2.5 pr-4 font-bold" data-i18n="colFormat">Format</th>
+              <th class="py-2.5 px-4 font-bold" data-i18n="colInput">Input</th>
+              <th class="py-2.5 px-4 font-bold" data-i18n="colOutput">Output</th>
+              <th class="py-2.5 pl-4 font-bold" data-i18n="colMethod">Mekanisme Browser</th>
+            </tr>
+          </thead>
+          <tbody id="matrixTableBody" class="divide-y divide-cyan-500/10"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-cyan-500/20 bg-[#04050d]/90 py-5 text-center text-xs font-mono text-slate-400 px-4">
+    <p data-i18n="footerNote">CYBERKIT // Diproses 100% di sisi klien menggunakan Canvas API, OffscreenCanvas/Web Worker, dan pustaka lazy-loaded.</p>
+  </footer>
+
+  <!-- Modal Preview & Perbandingan Before/After -->
+  <div id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
+    class="fixed inset-0 z-50 hidden bg-[#04050d]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="cyber-panel bg-[#0a0d1f] border border-cyan-400/50 max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-[0_0_40px_rgba(0,240,255,0.2)]">
+      <div class="px-4 sm:px-6 py-3.5 border-b border-cyan-500/25 bg-[#04050d]/80 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="modalTitle" class="font-display font-bold text-sm sm:text-base uppercase tracking-wider text-white truncate">Preview</h3>
+          <p id="modalMeta" class="text-xs font-mono text-cyan-300 truncate"></p>
+        </div>
+        <!-- Tombol TUTUP gaya Edge Runner Glow -->
+        <button id="closeModalBtn" type="button" aria-label="Tutup modal"
+          class="cyber-btn min-h-[44px] px-4 border border-fuchsia-400/70 bg-fuchsia-500/15 hover:bg-fuchsia-500 hover:text-white text-fuchsia-300 font-mono text-xs font-bold tracking-widest uppercase shadow-[0_0_15px_rgba(255,45,149,0.35)] flex items-center justify-center">
+          TUTUP
+        </button>
+      </div>
+
+      <div id="modalBody" class="flex-1 overflow-auto p-4 sm:p-6 bg-[#04050d] flex items-center justify-center"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastArea" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. DEFINISI 13 FORMAT & MATRIKS KOMPATIBILITAS
+      // =========================================================
+      const FORMATS = [
+        { id: 'JPG', label: 'JPG', mime: 'image/jpeg', ext: 'jpg', input: true, output: true, methodKey: 'mCanvasLossy' },
+        { id: 'PNG', label: 'PNG', mime: 'image/png', ext: 'png', input: true, output: true, methodKey: 'mCanvasPng' },
+        { id: 'WEBP', label: 'WebP', mime: 'image/webp', ext: 'webp', input: true, output: true, methodKey: 'mCanvasLossy' },
+        { id: 'AVIF', label: 'AVIF', mime: 'image/avif', ext: 'avif', input: true, output: true, methodKey: 'mAvifDetect' },
+        { id: 'GIF', label: 'GIF', mime: 'image/gif', ext: 'gif', input: true, output: true, methodKey: 'mGifJs' },
+        { id: 'BMP', label: 'BMP', mime: 'image/bmp', ext: 'bmp', input: true, output: true, methodKey: 'mManualBmp' },
+        { id: 'ICO', label: 'ICO', mime: 'image/x-icon', ext: 'ico', input: true, output: true, methodKey: 'mManualIco' },
+        { id: 'SVG', label: 'SVG', mime: 'image/svg+xml', ext: 'svg', input: true, output: true, methodKey: 'mSvgWrap' },
+        { id: 'HEIC', label: 'HEIC', mime: 'image/heic', ext: 'heic', input: true, output: false, methodKey: 'mHeic2Any' },
+        { id: 'TIFF', label: 'TIFF', mime: 'image/tiff', ext: 'tiff', input: true, output: true, methodKey: 'mUtif' },
+        { id: 'WEBM', label: 'WEBM', mime: 'video/webm', ext: 'webm', input: false, output: true, methodKey: 'mMediaRecorder' },
+        { id: 'PDF', label: 'PDF', mime: 'application/pdf', ext: 'pdf', input: false, output: true, methodKey: 'mJsPdf' },
+        { id: 'BASE64', label: 'Base64', mime: 'text/plain', ext: 'txt', input: true, output: true, methodKey: 'mBase64' }
+      ];
+
+      const OUTPUT_FORMATS = FORMATS.filter((f) => f.output);
+      const MAX_BATCH = 30;
+      const MAX_BYTES = 75 * 1024 * 1024;
+      const STORAGE_KEY = 'image_converter_13_prefs_v1';
+
+      // =========================================================
+      // 2. KAMUS BAHASA (INDONESIA & INGGRIS)
+      // =========================================================
+      const I18N = {
+        id: {
+          tagline: '13 FORMAT // 100% CLIENT-SIDE ENGINE // ZERO UPLOAD',
+          dropTitle: 'Seret & lepas file gambar ke sini, atau klik untuk memilih',
+          dropDesc: 'Hingga 30 file per batch (JPG, PNG, WebP, AVIF, GIF, BMP, ICO, SVG, HEIC, TIFF). Mendukung Ctrl + V untuk gambar atau teks Base64.',
+          chooseFilesBtn: 'Pilih File',
+          base64InputToggle: 'Input Base64',
+          base64InputLabel: 'Tempel Data URL (data:image/...) atau string Base64 murni',
+          importBase64Btn: 'Konversi Base64 ke Antrean',
+          settingsTitle: 'Pengaturan Konversi',
+          perFileModeLabel: 'Mode format per file',
+          resetBtn: 'Reset',
+          targetFormatLabel: 'Format Output Utama (13 Format)',
+          qualityLabel: 'Kualitas (JPG/WebP/AVIF)',
+          resizeLabel: 'Resize (px)',
+          lockRatioLabel: 'Kunci rasio',
+          bgColorLabel: 'Warna Latar (JPG/BMP)',
+          metaLabel: 'Metadata',
+          stripMetadataLabel: 'Hapus metadata (EXIF/IPTC)',
+          icoSizeLabel: 'Ukuran Icon ICO',
+          webmDurationLabel: 'Durasi per Gambar / Video (detik)',
+          webmFpsLabel: 'Frame Rate (FPS)',
+          pdfSizeLabel: 'Ukuran Halaman PDF',
+          pdfOrientLabel: 'Orientasi',
+          pdfMarginLabel: 'Margin (mm)',
+          pdfMergeLabel: 'Gabungkan semua gambar dalam batch menjadi satu file PDF',
+          svgRasterNote: 'Catatan SVG: Output SVG membungkus gambar raster sebagai data base64 di dalam elemen <image> (bukan vektorisasi path otomatis). Untuk vektorisasi sejati dapat menggunakan ImageTracer.js.',
+          gifSingleFrameNote: 'Catatan GIF: Gambar diam akan di-encode menjadi GIF 1 frame menggunakan gif.js.',
+          reconvertBtn: 'Konversi Ulang Semua',
+          clearAllBtn: 'Hapus Semua',
+          downloadZipBtn: 'Unduh Semua (ZIP)',
+          matrixTitle: 'Matriks Kompatibilitas 13 Format',
+          matrixSubtitle: 'Ringkasan dukungan input file/teks dan output unduhan/salinan di browser.',
+          colFormat: 'Format',
+          colInput: 'Input',
+          colOutput: 'Output',
+          colMethod: 'Mekanisme Browser',
+          footerNote: 'CYBERKIT // Diproses 100% di sisi klien menggunakan Canvas API, OffscreenCanvas/Web Worker, dan pustaka lazy-loaded.',
+          supported: 'SUPPORTED',
+          notSupported: 'N/A',
+          processing: 'PROCESSING...',
+          downloadBtn: 'UNDUH',
+          removeBtn: 'Hapus',
+          previewBtn: 'PREVIEW',
+          compareBtn: 'BANDINGKAN',
+          copyDataUrl: 'SALIN DATA URL',
+          copyRawB64: 'SALIN BASE64',
+          copiedToast: 'Tersalin ke clipboard.',
+          avifUnsupported: 'Browser kamu belum mendukung output AVIF secara native. Coba WebP atau JPG.',
+          webmUnsupported: 'Browser kamu belum mendukung perekaman WebM dengan MediaRecorder.',
+          errMaxBatch: `Maksimal ${MAX_BATCH} file dalam satu batch.`,
+          errUnsupportedInput: (name) => `Format "${name}" tidak didukung sebagai input.`,
+          errFileTooLarge: (name) => `File "${name}" melebihi batas 75 MB.`,
+          errDecode: (name) => `Gagal memproses "${name}". File mungkin rusak atau tidak kompatibel.`,
+          errInvalidBase64: 'String Base64 tidak valid atau bukan format gambar yang didukung.',
+          zipCreated: 'Arsip ZIP berhasil dibuat dan diunduh.',
+          batchSummary: (count, orig, conv) => `[ ${count} FILE ] TOTAL ${orig} → ${conv}`,
+          engineWorker: 'ENGINE // WEB WORKER + OFFSCREENCANVAS AKTIF',
+          engineCanvas: 'ENGINE // HTML5 CANVAS AKTIF',
+          mCanvasLossy: 'Canvas API (canvas.toBlob)',
+          mCanvasPng: 'Canvas API (image/png)',
+          mAvifDetect: 'Deteksi encoder AVIF browser + fallback WASM',
+          mGifJs: 'gif.js (lazy-loaded via CDN)',
+          mManualBmp: 'Encoder manual header BMP 24/32-bit dari ImageData',
+          mManualIco: 'Container ICO pembungkus PNG (16–256 px)',
+          mSvgWrap: 'Pembungkus <image> base64 SVG (atau ImageTracer.js)',
+          mHeic2Any: 'heic2any (lazy-loaded via CDN)',
+          mUtif: 'UTIF.js decode & encodeImage (lazy-loaded via CDN)',
+          mMediaRecorder: 'MediaRecorder + canvas.captureStream()',
+          mJsPdf: 'jsPDF (lazy-loaded via CDN)',
+          mBase64: 'FileReader / Data URL & Base64 encoder/decoder'
+        },
+        en: {
+          tagline: '13 FORMATS // 100% CLIENT-SIDE ENGINE // ZERO UPLOAD',
+          dropTitle: 'Drag & drop image files here, or click to select',
+          dropDesc: 'Up to 30 files per batch (JPG, PNG, WebP, AVIF, GIF, BMP, ICO, SVG, HEIC, TIFF). Supports Ctrl + V for images or Base64 strings.',
+          chooseFilesBtn: 'Choose Files',
+          base64InputToggle: 'Base64 Input',
+          base64InputLabel: 'Paste a Data URL (data:image/...) or raw Base64 string',
+          importBase64Btn: 'Convert Base64 to Queue',
+          settingsTitle: 'Conversion Settings',
+          perFileModeLabel: 'Per-file output format',
+          resetBtn: 'Reset',
+          targetFormatLabel: 'Primary Output Format (13 Formats)',
+          qualityLabel: 'Quality (JPG/WebP/AVIF)',
+          resizeLabel: 'Resize (px)',
+          lockRatioLabel: 'Lock aspect ratio',
+          bgColorLabel: 'Background Color (JPG/BMP)',
+          metaLabel: 'Metadata',
+          stripMetadataLabel: 'Strip metadata (EXIF/IPTC)',
+          icoSizeLabel: 'ICO Icon Size',
+          webmDurationLabel: 'Duration per Image / Video (sec)',
+          webmFpsLabel: 'Frame Rate (FPS)',
+          pdfSizeLabel: 'PDF Page Size',
+          pdfOrientLabel: 'Orientation',
+          pdfMarginLabel: 'Margin (mm)',
+          pdfMergeLabel: 'Merge all batch images into a single PDF file',
+          svgRasterNote: 'SVG Note: SVG output wraps raster imagery as base64 inside an <image> element (not automatic vector path tracing). True vectorization can use ImageTracer.js.',
+          gifSingleFrameNote: 'GIF Note: Static images are encoded as a single-frame GIF via gif.js.',
+          reconvertBtn: 'Re-convert All',
+          clearAllBtn: 'Clear All',
+          downloadZipBtn: 'Download All (ZIP)',
+          matrixTitle: '13-Format Compatibility Matrix',
+          matrixSubtitle: 'Summary of supported file/text inputs and browser outputs.',
+          colFormat: 'Format',
+          colInput: 'Input',
+          colOutput: 'Output',
+          colMethod: 'Browser Mechanism',
+          footerNote: 'CYBERKIT // Processed 100% client-side with Canvas API, OffscreenCanvas/Web Worker, and lazy-loaded libraries.',
+          supported: 'SUPPORTED',
+          notSupported: 'N/A',
+          processing: 'PROCESSING...',
+          downloadBtn: 'DOWNLOAD',
+          removeBtn: 'Remove',
+          previewBtn: 'PREVIEW',
+          compareBtn: 'COMPARE',
+          copyDataUrl: 'COPY DATA URL',
+          copyRawB64: 'COPY BASE64',
+          copiedToast: 'Copied to clipboard.',
+          avifUnsupported: 'Your browser does not support native AVIF output. Try WebP or JPG.',
+          webmUnsupported: 'Your browser does not support WebM recording via MediaRecorder.',
+          errMaxBatch: `Maximum ${MAX_BATCH} files allowed per batch.`,
+          errUnsupportedInput: (name) => `"${name}" is not supported as an input format.`,
+          errFileTooLarge: (name) => `"${name}" exceeds the 75 MB limit.`,
+          errDecode: (name) => `Failed to process "${name}". The file may be corrupted or unsupported.`,
+          errInvalidBase64: 'Invalid Base64 string or unsupported image format.',
+          zipCreated: 'ZIP archive generated and downloaded.',
+          batchSummary: (count, orig, conv) => `[ ${count} FILE(S) ] TOTAL ${orig} → ${conv}`,
+          engineWorker: 'ENGINE // WEB WORKER + OFFSCREENCANVAS ACTIVE',
+          engineCanvas: 'ENGINE // HTML5 CANVAS ACTIVE',
+          mCanvasLossy: 'Canvas API (canvas.toBlob)',
+          mCanvasPng: 'Canvas API (image/png)',
+          mAvifDetect: 'Browser AVIF encoder check + WASM fallback',
+          mGifJs: 'gif.js (lazy-loaded via CDN)',
+          mManualBmp: 'Manual 24/32-bit BMP header encoder from ImageData',
+          mManualIco: 'ICO container wrapping PNG (16–256 px)',
+          mSvgWrap: 'SVG base64 <image> wrapper (or ImageTracer.js)',
+          mHeic2Any: 'heic2any (lazy-loaded via CDN)',
+          mUtif: 'UTIF.js decode & encodeImage (lazy-loaded via CDN)',
+          mMediaRecorder: 'MediaRecorder + canvas.captureStream()',
+          mJsPdf: 'jsPDF (lazy-loaded via CDN)',
+          mBase64: 'FileReader / Data URL & Base64 encoder/decoder'
+        }
+      };
+
+      // =========================================================
+      // 3. STATE & PREFERENSI
+      // =========================================================
+      const defaultPrefs = {
+        lang: 'id',
+        outputFormat: 'WEBP',
+        perFileMode: false,
+        quality: 85,
+        width: '',
+        height: '',
+        lockRatio: true,
+        bgColor: '#FFFFFF',
+        stripMetadata: true,
+        icoSize: 64,
+        webmDuration: 2,
+        webmFps: 30,
+        pdfPageSize: 'fit',
+        pdfOrientation: 'auto',
+        pdfMargin: 10,
+        pdfMergeAll: true
+      };
+
+      let prefs = loadPrefs();
+      let queue = [];
+      let runCounter = 0;
+      let debounceTimer = null;
+
+      const loadedScripts = new Map();
+
+      function loadScriptOnce(url, globalCheckFn) {
+        if (globalCheckFn && globalCheckFn()) return Promise.resolve();
+        if (loadedScripts.has(url)) return loadedScripts.get(url);
+
+        const p = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = url;
+          script.async = true;
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error(`Failed to load ${url}`));
+          document.head.appendChild(script);
+        });
+        loadedScripts.set(url, p);
+        return p;
+      }
+
+      async function ensureHeic2Any() {
+        await loadScriptOnce(
+          'https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js',
+          () => typeof window.heic2any === 'function'
+        );
+      }
+
+      async function ensureUtif() {
+        await loadScriptOnce(
+          'https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js',
+          () => typeof window.UTIF !== 'undefined'
+        );
+      }
+
+      async function ensureJsPdf() {
+        await loadScriptOnce(
+          'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',
+          () => Boolean(window.jspdf && window.jspdf.jsPDF)
+        );
+      }
+
+      async function ensureGifJs() {
+        await loadScriptOnce(
+          'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js',
+          () => typeof window.GIF === 'function'
+        );
+      }
+
+      async function ensureJsZip() {
+        await loadScriptOnce(
+          'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+          () => typeof window.JSZip === 'function'
+        );
+      }
+
+      // =========================================================
+      // 4. WEB WORKER + OFFSCREENCANVAS
+      // =========================================================
+      const hasOffscreenWorker = typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined';
+      let worker = null;
+      let workerBlobUrl = null;
+      const workerCallbacks = new Map();
+      let workerTaskId = 0;
+
+      function setupWorker() {
+        if (!hasOffscreenWorker) return;
+        const code = `
+          self.onmessage = async (e) => {
+            const { taskId, file, mime, quality, width, height, bgColor } = e.data;
+            try {
+              const bitmap = await createImageBitmap(file);
+              const targetW = width || bitmap.width;
+              const targetH = height || bitmap.height;
+              const canvas = new OffscreenCanvas(targetW, targetH);
+              const ctx = canvas.getContext('2d');
+              if (mime === 'image/jpeg' || mime === 'image/bmp') {
+                ctx.fillStyle = bgColor || '#ffffff';
+                ctx.fillRect(0, 0, targetW, targetH);
+              }
+              ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+              bitmap.close();
+              const blob = await canvas.convertToBlob({ type: mime, quality });
+              self.postMessage({ taskId, ok: true, blob, width: targetW, height: targetH });
+            } catch (err) {
+              self.postMessage({ taskId, ok: false, error: err.message || 'Worker failed' });
+            }
+          };
+        `;
+        const b = new Blob([code], { type: 'application/javascript' });
+        workerBlobUrl = URL.createObjectURL(b);
+        worker = new Worker(workerBlobUrl);
+        worker.onmessage = (e) => {
+          const { taskId, ok, blob, width, height, error } = e.data;
+          const cb = workerCallbacks.get(taskId);
+          if (!cb) return;
+          workerCallbacks.delete(taskId);
+          if (ok) cb.resolve({ blob, width, height });
+          else cb.reject(new Error(error));
+        };
+      }
+
+      function canvasToBlobViaWorkerOrMain(file, mime, quality, w, h, bgColor) {
+        if (worker && (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp')) {
+          const taskId = ++workerTaskId;
+          return new Promise((resolve, reject) => {
+            workerCallbacks.set(taskId, { resolve, reject });
+            worker.postMessage({ taskId, file, mime, quality, width: w, height: h, bgColor });
+          });
+        }
+        return renderCanvasMain(file, mime, quality, w, h, bgColor);
+      }
+
+      async function renderCanvasMain(file, mime, quality, w, h, bgColor) {
+        const tempUrl = URL.createObjectURL(file);
+        try {
+          const img = await loadHtmlImage(tempUrl);
+          const targetW = w || img.naturalWidth || 1;
+          const targetH = h || img.naturalHeight || 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (mime === 'image/jpeg' || mime === 'image/bmp') {
+            ctx.fillStyle = bgColor || '#ffffff';
+            ctx.fillRect(0, 0, targetW, targetH);
+          }
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+          return { blob, width: targetW, height: targetH, canvas };
+        } finally {
+          URL.revokeObjectURL(tempUrl);
+        }
+      }
+
+      function loadHtmlImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Image decode failed'));
+          img.src = src;
+        });
+      }
+
+      // =========================================================
+      // 5. DETEKSI FORMAT (EKSTENSI + MAGIC BYTES)
+      // =========================================================
+      async function detectFormat(file) {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const extMap = {
+          jpg: 'JPG', jpeg: 'JPG',
+          png: 'PNG',
+          webp: 'WEBP',
+          avif: 'AVIF',
+          gif: 'GIF',
+          bmp: 'BMP',
+          ico: 'ICO',
+          svg: 'SVG',
+          heic: 'HEIC', heif: 'HEIC',
+          tif: 'TIFF', tiff: 'TIFF'
+        };
+
+        try {
+          const buf = await file.slice(0, 16).arrayBuffer();
+          const bytes = new Uint8Array(buf);
+
+          if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return 'PNG';
+          if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return 'JPG';
+          if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return 'GIF';
+          if (bytes[0] === 0x42 && bytes[1] === 0x4D) return 'BMP';
+          if (bytes[0] === 0x00 && bytes[1] === 0x00 && bytes[2] === 0x01 && bytes[3] === 0x00) return 'ICO';
+          if ((bytes[0] === 0x49 && bytes[1] === 0x49 && bytes[2] === 0x2A && bytes[3] === 0x00) ||
+              (bytes[0] === 0x4D && bytes[1] === 0x4D && bytes[2] === 0x00 && bytes[3] === 0x2A)) {
+            return 'TIFF';
+          }
+          if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+              bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+            return 'WEBP';
+          }
+          if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
+            const brand = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]).toLowerCase();
+            if (brand.startsWith('avif') || brand.startsWith('avis')) return 'AVIF';
+            if (brand.startsWith('heic') || brand.startsWith('heix') || brand.startsWith('hevc') || brand.startsWith('mif1') || brand.startsWith('msf1')) {
+              return 'HEIC';
+            }
+          }
+          const headText = new TextDecoder().decode(bytes).trim().toLowerCase();
+          if (headText.startsWith('<svg') || headText.startsWith('<?xml')) {
+            return 'SVG';
+          }
+        } catch {
+          // Fallback
+        }
+
+        return extMap[ext] || null;
+      }
+
+      // =========================================================
+      // 6. ENCODER & DECODER SPESIFIK FORMAT
+      // =========================================================
+      async function prepareSourceBlob(item) {
+        if (item.inputFormat === 'HEIC') {
+          await ensureHeic2Any();
+          const converted = await window.heic2any({
+            blob: item.file,
+            toType: 'image/png'
+          });
+          return Array.isArray(converted) ? converted[0] : converted;
+        }
+
+        if (item.inputFormat === 'TIFF') {
+          await ensureUtif();
+          const arrayBuffer = await item.file.arrayBuffer();
+          const ifds = window.UTIF.decode(arrayBuffer);
+          if (!ifds || !ifds.length) throw new Error('Invalid TIFF');
+          window.UTIF.decodeImage(arrayBuffer, ifds[0]);
+          const rgba = window.UTIF.toRGBA8(ifds[0]);
+          const w = ifds[0].width;
+          const h = ifds[0].height;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          const imgData = ctx.createImageData(w, h);
+          imgData.data.set(rgba);
+          ctx.putImageData(imgData, 0, 0);
+          return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        }
+
+        return item.file;
+      }
+
+      function computeTargetDimensions(origW, origH) {
+        const maxW = parseInt(prefs.width, 10);
+        const maxH = parseInt(prefs.height, 10);
+        if (!maxW && !maxH) return { width: origW, height: origH };
+
+        if (prefs.lockRatio) {
+          if (maxW && maxH) {
+            const ratio = Math.min(maxW / origW, maxH / origH);
+            return { width: Math.max(1, Math.round(origW * ratio)), height: Math.max(1, Math.round(origH * ratio)) };
+          }
+          if (maxW) {
+            return { width: maxW, height: Math.max(1, Math.round((origH * maxW) / origW)) };
+          }
+          return { width: Math.max(1, Math.round((origW * maxH) / origH)), height: maxH };
+        }
+
+        return {
+          width: maxW || origW,
+          height: maxH || origH
+        };
+      }
+
+      function encodeBmp24(imageData) {
+        const { width, height, data } = imageData;
+        const rowStride = Math.floor((width * 3 + 3) / 4) * 4;
+        const pixelDataSize = rowStride * height;
+        const fileSize = 54 + pixelDataSize;
+        const buf = new ArrayBuffer(fileSize);
+        const view = new DataView(buf);
+        const out = new Uint8Array(buf);
+
+        out[0] = 0x42; out[1] = 0x4D;
+        view.setUint32(2, fileSize, true);
+        view.setUint32(10, 54, true);
+
+        view.setUint32(14, 40, true);
+        view.setInt32(18, width, true);
+        view.setInt32(22, -height, true);
+        view.setUint16(26, 1, true);
+        view.setUint16(28, 24, true);
+        view.setUint32(34, pixelDataSize, true);
+
+        let offset = 54;
+        for (let y = 0; y < height; y++) {
+          let rowPos = offset + y * rowStride;
+          for (let x = 0; x < width; x++) {
+            const idx = (y * width + x) * 4;
+            out[rowPos + x * 3] = data[idx + 2];
+            out[rowPos + x * 3 + 1] = data[idx + 1];
+            out[rowPos + x * 3 + 2] = data[idx];
+          }
+        }
+        return new Blob([buf], { type: 'image/bmp' });
+      }
+
+      async function encodeIcoFromCanvas(sourceCanvas, sizePx) {
+        const icoCanvas = document.createElement('canvas');
+        icoCanvas.width = sizePx;
+        icoCanvas.height = sizePx;
+        const ctx = icoCanvas.getContext('2d');
+        ctx.drawImage(sourceCanvas, 0, 0, sizePx, sizePx);
+
+        const pngBlob = await new Promise((res) => icoCanvas.toBlob(res, 'image/png'));
+        const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+
+        const totalSize = 22 + pngBytes.length;
+        const buf = new ArrayBuffer(totalSize);
+        const view = new DataView(buf);
+        const out = new Uint8Array(buf);
+
+        view.setUint16(0, 0, true);
+        view.setUint16(2, 1, true);
+        view.setUint16(4, 1, true);
+
+        out[6] = sizePx === 256 ? 0 : sizePx;
+        out[7] = sizePx === 256 ? 0 : sizePx;
+        out[8] = 0;
+        out[9] = 0;
+        view.setUint16(10, 1, true);
+        view.setUint16(12, 32, true);
+        view.setUint32(14, pngBytes.length, true);
+        view.setUint32(18, 22, true);
+
+        out.set(pngBytes, 22);
+        return new Blob([buf], { type: 'image/x-icon' });
+      }
+
+      async function checkNativeAvifSupport() {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 4;
+          c.height = 4;
+          const b = await new Promise((res) => c.toBlob(res, 'image/avif', 0.8));
+          return Boolean(b && b.type === 'image/avif' && b.size > 0);
+        } catch {
+          return false;
+        }
+      }
+
+      async function encodeGifSingleFrame(canvas, qualityPct) {
+        await ensureGifJs();
+        const workerBlob = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js').then((r) => r.blob());
+        const workerScriptUrl = URL.createObjectURL(workerBlob);
+
+        try {
+          return await new Promise((resolve, reject) => {
+            const gif = new window.GIF({
+              workers: 2,
+              quality: Math.max(1, Math.min(30, Math.round((101 - qualityPct) / 3))),
+              width: canvas.width,
+              height: canvas.height,
+              workerScript: workerScriptUrl
+            });
+            gif.addFrame(canvas, { copy: true, delay: 100 });
+            gif.on('finished', (blob) => resolve(blob));
+            gif.on('abort', () => reject(new Error('GIF encoding aborted')));
+            gif.render();
+          });
+        } finally {
+          URL.revokeObjectURL(workerScriptUrl);
+        }
+      }
+
+      async function encodeWebmFromFrames(canvases, durationSec, fps) {
+        if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+          throw new Error('WEBM_UNSUPPORTED');
+        }
+        const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
+        if (!mimeType) {
+          throw new Error('WEBM_UNSUPPORTED');
+        }
+
+        const first = canvases[0];
+        const stage = document.createElement('canvas');
+        stage.width = first.width;
+        stage.height = first.height;
+        const ctx = stage.getContext('2d');
+        ctx.drawImage(first, 0, 0);
+
+        const stream = stage.captureStream(fps);
+        const recorder = new MediaRecorder(stream, { mimeType });
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const stoppedPromise = new Promise((resolve) => {
+          recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
+        });
+
+        recorder.start(100);
+        const perSlideMs = Math.max(400, durationSec * 1000);
+        for (let i = 0; i < canvases.length; i++) {
+          ctx.fillStyle = prefs.bgColor || '#000000';
+          ctx.fillRect(0, 0, stage.width, stage.height);
+          ctx.drawImage(canvases[i], 0, 0, stage.width, stage.height);
+          await sleep(perSlideMs);
+        }
+        recorder.stop();
+        return stoppedPromise;
+      }
+
+      function sleep(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+
+      async function encodePdfFromCanvases(entries) {
+        await ensureJsPdf();
+        const { jsPDF } = window.jspdf;
+        const margin = Math.max(0, Number(prefs.pdfMargin) || 0);
+        let doc = null;
+
+        entries.forEach((entry, idx) => {
+          const pxW = entry.canvas.width;
+          const pxH = entry.canvas.height;
+          const imgWmm = pxW * 0.264583;
+          const imgHmm = pxH * 0.264583;
+
+          let pageW = imgWmm + margin * 2;
+          let pageH = imgHmm + margin * 2;
+          let orientation = prefs.pdfOrientation;
+
+          if (prefs.pdfPageSize === 'a4') {
+            pageW = 210;
+            pageH = 297;
+          } else if (prefs.pdfPageSize === 'letter') {
+            pageW = 215.9;
+            pageH = 279.4;
+          }
+
+          if (orientation === 'auto') {
+            orientation = pageW >= pageH ? 'landscape' : 'portrait';
+          }
+
+          const wSorted = orientation === 'landscape' ? Math.max(pageW, pageH) : Math.min(pageW, pageH);
+          const hSorted = orientation === 'landscape' ? Math.min(pageW, pageH) : Math.max(pageW, pageH);
+
+          if (idx === 0) {
+            doc = new jsPDF({ orientation, unit: 'mm', format: [wSorted, hSorted] });
+          } else {
+            doc.addPage([wSorted, hSorted], orientation);
+          }
+
+          const availW = Math.max(10, wSorted - margin * 2);
+          const availH = Math.max(10, hSorted - margin * 2);
+          const scale = Math.min(availW / imgWmm, availH / imgHmm);
+          const drawW = imgWmm * scale;
+          const drawH = imgHmm * scale;
+          const offsetX = margin + (availW - drawW) / 2;
+          const offsetY = margin + (availH - drawH) / 2;
+
+          const dataUrl = entry.canvas.toDataURL('image/jpeg', prefs.quality / 100);
+          doc.addImage(dataUrl, 'JPEG', offsetX, offsetY, drawW, drawH);
+        });
+
+        return doc.output('blob');
+      }
+
+      // =========================================================
+      // 7. PIPELINE KONVERSI ITEM & BATCH
+      // =========================================================
+      async function convertSingleItem(item, batchCanvasesCollector) {
+        const runId = ++item.runId;
+        const dict = I18N[prefs.lang];
+        const targetFmt = prefs.perFileMode ? item.targetFormat : prefs.outputFormat;
+        item.targetFormat = targetFmt;
+        item.status = 'processing';
+        item.progress = 15;
+        renderCard(item);
+
+        try {
+          const sourceBlob = await prepareSourceBlob(item);
+          if (item.runId !== runId) return;
+          item.progress = 40;
+          renderCard(item);
+
+          const srcUrl = URL.createObjectURL(sourceBlob);
+          let img;
+          try {
+            img = await loadHtmlImage(srcUrl);
+          } finally {
+            URL.revokeObjectURL(srcUrl);
+          }
+
+          const { width: outW, height: outH } = computeTargetDimensions(img.naturalWidth, img.naturalHeight);
+          const renderCanvas = document.createElement('canvas');
+          renderCanvas.width = outW;
+          renderCanvas.height = outH;
+          const ctx = renderCanvas.getContext('2d');
+
+          if (targetFmt === 'JPG' || targetFmt === 'BMP') {
+            ctx.fillStyle = prefs.bgColor || '#ffffff';
+            ctx.fillRect(0, 0, outW, outH);
+          }
+          ctx.drawImage(img, 0, 0, outW, outH);
+
+          if (batchCanvasesCollector) {
+            batchCanvasesCollector.push({ item, canvas: renderCanvas });
+          }
+
+          item.progress = 70;
+          renderCard(item);
+
+          let outBlob = null;
+          const q = prefs.quality / 100;
+
+          if (targetFmt === 'JPG' || targetFmt === 'PNG' || targetFmt === 'WEBP') {
+            const mime = targetFmt === 'JPG' ? 'image/jpeg' : targetFmt === 'PNG' ? 'image/png' : 'image/webp';
+            const res = await canvasToBlobViaWorkerOrMain(sourceBlob, mime, q, outW, outH, prefs.bgColor);
+            outBlob = res.blob;
+          } else if (targetFmt === 'AVIF') {
+            const nativeAvif = await checkNativeAvifSupport();
+            if (!nativeAvif) {
+              throw new Error('AVIF_UNSUPPORTED');
+            }
+            outBlob = await new Promise((res) => renderCanvas.toBlob(res, 'image/avif', q));
+          } else if (targetFmt === 'BMP') {
+            const imgData = ctx.getImageData(0, 0, outW, outH);
+            outBlob = encodeBmp24(imgData);
+          } else if (targetFmt === 'ICO') {
+            outBlob = await encodeIcoFromCanvas(renderCanvas, Number(prefs.icoSize) || 64);
+          } else if (targetFmt === 'GIF') {
+            outBlob = await encodeGifSingleFrame(renderCanvas, prefs.quality);
+          } else if (targetFmt === 'SVG') {
+            const pngDataUrl = renderCanvas.toDataURL('image/png');
+            const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${outW}" height="${outH}" viewBox="0 0 ${outW} ${outH}"><image href="${pngDataUrl}" width="${outW}" height="${outH}" /></svg>`;
+            outBlob = new Blob([svgContent], { type: 'image/svg+xml' });
+          } else if (targetFmt === 'TIFF') {
+            await ensureUtif();
+            const imgData = ctx.getImageData(0, 0, outW, outH);
+            const tiffBuf = window.UTIF.encodeImage(imgData.data.buffer, outW, outH);
+            outBlob = new Blob([tiffBuf], { type: 'image/tiff' });
+          } else if (targetFmt === 'WEBM') {
+            outBlob = await encodeWebmFromFrames([renderCanvas], Number(prefs.webmDuration) || 2, Number(prefs.webmFps) || 30);
+          } else if (targetFmt === 'PDF' && !prefs.pdfMergeAll) {
+            outBlob = await encodePdfFromCanvases([{ item, canvas: renderCanvas }]);
+          } else if (targetFmt === 'BASE64') {
+            const b64Blob = await new Promise((res) => renderCanvas.toBlob(res, 'image/png'));
+            const dataUrl = await blobToDataUrl(b64Blob);
+            const rawBase64 = dataUrl.split(',')[1] || '';
+            item.dataUrl = dataUrl;
+            item.base64Raw = rawBase64;
+            outBlob = new Blob([dataUrl], { type: 'text/plain;charset=utf-8' });
+          }
+
+          if (item.runId !== runId) return;
+
+          if (targetFmt === 'PDF' && prefs.pdfMergeAll) {
+            item.status = 'merged_pdf';
+            item.progress = 100;
+            item.width = outW;
+            item.height = outH;
+            renderCard(item);
+            return;
+          }
+
+          if (!outBlob) throw new Error('Empty output blob');
+
+          if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+          item.resultBlob = outBlob;
+          item.resultUrl = URL.createObjectURL(outBlob);
+          item.resultSize = outBlob.size;
+          item.width = outW;
+          item.height = outH;
+          item.status = 'done';
+          item.progress = 100;
+        } catch (err) {
+          if (item.runId !== runId) return;
+          item.status = 'error';
+          if (err.message === 'AVIF_UNSUPPORTED') {
+            showToast(dict.avifUnsupported, 'error');
+          } else if (err.message === 'WEBM_UNSUPPORTED') {
+            showToast(dict.webmUnsupported, 'error');
+          } else {
+            showToast(dict.errDecode(item.name), 'error');
+          }
+        }
+
+        renderCard(item);
+        updateBatchBar();
+      }
+
+      async function runBatchConversion() {
+        const batchRun = ++runCounter;
+        const collectedCanvases = [];
+
+        for (const item of queue) {
+          if (batchRun !== runCounter) return;
+          await convertSingleItem(item, collectedCanvases);
+        }
+
+        const pdfItems = queue.filter((i) => (prefs.perFileMode ? i.targetFormat : prefs.outputFormat) === 'PDF');
+        if (pdfItems.length > 0 && prefs.pdfMergeAll && batchRun === runCounter) {
+          const validEntries = collectedCanvases.filter((c) => pdfItems.some((p) => p.id === c.item.id));
+          if (validEntries.length > 0) {
+            try {
+              const mergedBlob = await encodePdfFromCanvases(validEntries);
+              const mergedUrl = URL.createObjectURL(mergedBlob);
+              validEntries.forEach(({ item }) => {
+                if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+                item.resultBlob = mergedBlob;
+                item.resultUrl = mergedUrl;
+                item.resultSize = mergedBlob.size;
+                item.status = 'done';
+                renderCard(item);
+              });
+            } catch {
+              showToast(I18N[prefs.lang].errDecode('PDF'), 'error');
+            }
+          }
+        }
+
+        updateBatchBar();
+      }
+
+      function scheduleDebouncedConvert() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          runBatchConversion();
+        }, 280);
+      }
+
+      function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      // =========================================================
+      // 8. INPUT FILE, PASTE & BASE64 IMPORT
+      // =========================================================
+      async function handleFiles(fileList) {
+        const dict = I18N[prefs.lang];
+        const list = Array.from(fileList || []);
+        if (!list.length) return;
+
+        const avail = MAX_BATCH - queue.length;
+        if (avail <= 0) {
+          showToast(dict.errMaxBatch, 'error');
+          return;
+        }
+        if (list.length > avail) {
+          showToast(dict.errMaxBatch, 'error');
+        }
+
+        const sliced = list.slice(0, avail);
+        for (const file of sliced) {
+          if (file.size > MAX_BYTES) {
+            showToast(dict.errFileTooLarge(file.name), 'error');
+            continue;
+          }
+          const detected = await detectFormat(file);
+          if (!detected) {
+            showToast(dict.errUnsupportedInput(file.name), 'error');
+            continue;
+          }
+
+          const item = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            file,
+            name: file.name || `image.${detected.toLowerCase()}`,
+            inputFormat: detected,
+            origSize: file.size,
+            origUrl: URL.createObjectURL(file),
+            targetFormat: prefs.outputFormat,
+            status: 'queued',
+            progress: 0,
+            resultBlob: null,
+            resultUrl: null,
+            resultSize: 0,
+            dataUrl: '',
+            base64Raw: '',
+            width: 0,
+            height: 0,
+            runId: 0
+          };
+          queue.push(item);
+          createCardElement(item);
+          renderCard(item);
+        }
+
+        updateBatchBar();
+        runBatchConversion();
+      }
+
+      async function importBase64String(rawInput, customName) {
+        const dict = I18N[prefs.lang];
+        const trimmed = (rawInput || '').trim();
+        if (!trimmed) {
+          showToast(dict.errInvalidBase64, 'error');
+          return;
+        }
+
+        try {
+          let dataUrl = trimmed;
+          if (!trimmed.startsWith('data:')) {
+            dataUrl = `data:image/png;base64,${trimmed}`;
+          }
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          if (!blob.type.startsWith('image/')) {
+            throw new Error('Not image');
+          }
+          const ext = (blob.type.split('/')[1] || 'png').split('+')[0];
+          const baseName = (customName || '').trim() || `base64-image-${Date.now()}`;
+          const file = new File([blob], `${baseName}.${ext}`, { type: blob.type });
+          await handleFiles([file]);
+          els.base64Textarea.value = '';
+        } catch {
+          showToast(dict.errInvalidBase64, 'error');
+        }
+      }
+
+      // =========================================================
+      // 9. UNDUH SATUAN & UNDUH ZIP
+      // =========================================================
+      function getOutputFilename(item) {
+        const fmtObj = FORMATS.find((f) => f.id === item.targetFormat) || { ext: 'bin' };
+        const stem = item.name.replace(/\.[^/.]+$/, '');
+        if (item.targetFormat === 'PDF' && prefs.pdfMergeAll) {
+          return 'converted-batch.pdf';
+        }
+        return `${stem}-converted.${fmtObj.ext}`;
+      }
+
+      function downloadItem(item) {
+        if (!item.resultUrl) return;
+        const a = document.createElement('a');
+        a.href = item.resultUrl;
+        a.download = getOutputFilename(item);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      async function downloadAllZip() {
+        const dict = I18N[prefs.lang];
+        const doneItems = queue.filter((i) => i.status === 'done' && i.resultBlob);
+        if (!doneItems.length) return;
+
+        els.downloadZipBtn.disabled = true;
+        try {
+          await ensureJsZip();
+          const zip = new window.JSZip();
+          const used = new Set();
+
+          for (const item of doneItems) {
+            let fname = getOutputFilename(item);
+            let n = 1;
+            while (used.has(fname)) {
+              const parts = fname.split('.');
+              const ext = parts.pop();
+              fname = `${parts.join('.')}-${n++}.${ext}`;
+            }
+            used.add(fname);
+            zip.file(fname, item.resultBlob);
+          }
+
+          const blob = await zip.generateAsync({ type: 'blob' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `cyberkit-converter-${Date.now()}.zip`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2500);
+          showToast(dict.zipCreated, 'success');
+        } catch {
+          showToast(dict.errDecode('ZIP'), 'error');
+        } finally {
+          els.downloadZipBtn.disabled = false;
+        }
+      }
+
+      function removeItemById(id) {
+        const idx = queue.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        const [removed] = queue.splice(idx, 1);
+        if (removed.origUrl) URL.revokeObjectURL(removed.origUrl);
+        if (removed.resultUrl) URL.revokeObjectURL(removed.resultUrl);
+        const el = document.getElementById(`item-${id}`);
+        if (el) el.remove();
+        updateBatchBar();
+      }
+
+      function clearAllItems() {
+        queue.forEach((item) => {
+          if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+          if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+        });
+        queue = [];
+        els.itemsContainer.innerHTML = '';
+        updateBatchBar();
+      }
+
+      // =========================================================
+      // 10. UI RENDERING, MODAL & TOAST
+      // =========================================================
+      const els = {
+        langBtn: document.getElementById('langBtn'),
+        dropzone: document.getElementById('dropzone'),
+        fileInput: document.getElementById('fileInput'),
+        toggleBase64InputBtn: document.getElementById('toggleBase64InputBtn'),
+        base64InputPanel: document.getElementById('base64InputPanel'),
+        base64Textarea: document.getElementById('base64Textarea'),
+        base64NameInput: document.getElementById('base64NameInput'),
+        importBase64Btn: document.getElementById('importBase64Btn'),
+        perFileModeCheckbox: document.getElementById('perFileModeCheckbox'),
+        resetPrefsBtn: document.getElementById('resetPrefsBtn'),
+        formatChipsContainer: document.getElementById('formatChipsContainer'),
+        qualityRange: document.getElementById('qualityRange'),
+        qualityText: document.getElementById('qualityText'),
+        widthInput: document.getElementById('widthInput'),
+        heightInput: document.getElementById('heightInput'),
+        lockRatioCheckbox: document.getElementById('lockRatioCheckbox'),
+        bgColorInput: document.getElementById('bgColorInput'),
+        bgColorHex: document.getElementById('bgColorHex'),
+        stripMetadataCheckbox: document.getElementById('stripMetadataCheckbox'),
+        formatSpecificBox: document.getElementById('formatSpecificBox'),
+        icoOptions: document.getElementById('icoOptions'),
+        icoSizeSelect: document.getElementById('icoSizeSelect'),
+        webmOptions: document.getElementById('webmOptions'),
+        webmDurationInput: document.getElementById('webmDurationInput'),
+        webmFpsInput: document.getElementById('webmFpsInput'),
+        pdfOptions: document.getElementById('pdfOptions'),
+        pdfPageSizeSelect: document.getElementById('pdfPageSizeSelect'),
+        pdfOrientationSelect: document.getElementById('pdfOrientationSelect'),
+        pdfMarginInput: document.getElementById('pdfMarginInput'),
+        pdfMergeAllCheckbox: document.getElementById('pdfMergeAllCheckbox'),
+        svgNoteBox: document.getElementById('svgNoteBox'),
+        gifNoteBox: document.getElementById('gifNoteBox'),
+        batchBar: document.getElementById('batchBar'),
+        batchSummaryText: document.getElementById('batchSummaryText'),
+        runtimeEngineText: document.getElementById('runtimeEngineText'),
+        reconvertAllBtn: document.getElementById('reconvertAllBtn'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        downloadZipBtn: document.getElementById('downloadZipBtn'),
+        itemsContainer: document.getElementById('itemsContainer'),
+        matrixTableBody: document.getElementById('matrixTableBody'),
+        previewModal: document.getElementById('previewModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalMeta: document.getElementById('modalMeta'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        modalBody: document.getElementById('modalBody'),
+        toastArea: document.getElementById('toastArea')
+      };
+
+      function loadPrefs() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return { ...defaultPrefs, ...(raw || {}) };
+        } catch {
+          return { ...defaultPrefs };
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        } catch {
+          // Ignore storage error
+        }
+      }
+
+      function formatSize(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+        const loc = prefs.lang === 'id' ? 'id-ID' : 'en-US';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString(loc, { maximumFractionDigits: 1 })} KB`;
+        return `${(bytes / (1024 * 1024)).toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 2 })} MB`;
+      }
+
+      function showToast(msg, variant = 'info') {
+        const div = document.createElement('div');
+        const palette = {
+          info: 'bg-[#0a0d1f] text-cyan-200 border-cyan-400/60 shadow-[0_0_18px_rgba(0,240,255,0.2)]',
+          success: 'bg-[#071f1a] text-emerald-300 border-emerald-400/70 shadow-[0_0_18px_rgba(16,185,129,0.25)]',
+          error: 'bg-[#240919] text-fuchsia-200 border-fuchsia-500/80 shadow-[0_0_18px_rgba(255,45,149,0.3)]'
+        };
+        div.className = `cyber-card pointer-events-auto px-4 py-3 border text-xs font-mono transition-all duration-200 translate-y-2 opacity-0 ${palette[variant] || palette.info}`;
+        div.textContent = msg;
+        els.toastArea.appendChild(div);
+        requestAnimationFrame(() => div.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => {
+          div.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => div.remove(), 200);
+        }, 3500);
+      }
+
+      function renderFormatChips() {
+        els.formatChipsContainer.innerHTML = '';
+        OUTPUT_FORMATS.forEach((fmt) => {
+          const active = prefs.outputFormat === fmt.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-pressed', String(active));
+          btn.className = `cyber-tag min-h-[44px] px-4 text-xs font-mono font-bold tracking-wider uppercase border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400 ${
+            active
+              ? 'bg-cyan-400 text-[#04050d] border-cyan-300 shadow-[0_0_16px_rgba(0,240,255,0.5)]'
+              : 'bg-[#04050d] text-slate-300 border-cyan-500/25 hover:border-cyan-400/70 hover:text-cyan-300'
+          }`;
+          btn.textContent = fmt.label;
+          btn.addEventListener('click', () => {
+            prefs.outputFormat = fmt.id;
+            savePrefs();
+            renderFormatChips();
+            updateFormatSpecificOptions();
+            if (!prefs.perFileMode) scheduleDebouncedConvert();
+          });
+          els.formatChipsContainer.appendChild(btn);
+        });
+      }
+
+      function updateFormatSpecificOptions() {
+        const activeFormats = new Set([prefs.outputFormat]);
+        if (prefs.perFileMode) {
+          queue.forEach((q) => activeFormats.add(q.targetFormat));
+        }
+
+        const hasIco = activeFormats.has('ICO');
+        const hasWebm = activeFormats.has('WEBM');
+        const hasPdf = activeFormats.has('PDF');
+        const hasSvg = activeFormats.has('SVG');
+        const hasGif = activeFormats.has('GIF');
+
+        els.icoOptions.classList.toggle('hidden', !hasIco);
+        els.webmOptions.classList.toggle('hidden', !hasWebm);
+        els.pdfOptions.classList.toggle('hidden', !hasPdf);
+        els.svgNoteBox.classList.toggle('hidden', !hasSvg);
+        els.gifNoteBox.classList.toggle('hidden', !hasGif);
+
+        const anySpecial = hasIco || hasWebm || hasPdf || hasSvg || hasGif;
+        els.formatSpecificBox.classList.toggle('hidden', !anySpecial);
+      }
+
+      function renderMatrix() {
+        const dict = I18N[prefs.lang];
+        els.matrixTableBody.innerHTML = '';
+        FORMATS.forEach((f) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-cyan-500/5 transition-colors';
+          tr.innerHTML = `
+            <td class="py-2.5 pr-4 font-bold text-white">${f.label}</td>
+            <td class="py-2.5 px-4">${f.input ? `<span class="text-emerald-400 font-bold">${dict.supported}</span>` : `<span class="text-slate-600">${dict.notSupported}</span>`}</td>
+            <td class="py-2.5 px-4">${f.output ? `<span class="text-cyan-300 font-bold">${dict.supported}</span>` : `<span class="text-slate-600">${dict.notSupported}</span>`}</td>
+            <td class="py-2.5 pl-4 text-slate-400">${dict[f.methodKey]}</td>
+          `;
+          els.matrixTableBody.appendChild(tr);
+        });
+      }
+
+      function applyLanguageToStatic() {
+        const dict = I18N[prefs.lang];
+        document.documentElement.lang = prefs.lang;
+        document.querySelectorAll('[data-i18n]').forEach((node) => {
+          const key = node.getAttribute('data-i18n');
+          if (typeof dict[key] === 'string') {
+            node.textContent = dict[key];
+          }
+        });
+        els.runtimeEngineText.textContent = worker ? dict.engineWorker : dict.engineCanvas;
+        renderMatrix();
+        updateBatchBar();
+        queue.forEach((item) => renderCard(item));
+      }
+
+      function syncInputsFromPrefs() {
+        els.perFileModeCheckbox.checked = Boolean(prefs.perFileMode);
+        els.qualityRange.value = prefs.quality;
+        els.qualityText.textContent = `${prefs.quality}%`;
+        els.widthInput.value = prefs.width;
+        els.heightInput.value = prefs.height;
+        els.lockRatioCheckbox.checked = Boolean(prefs.lockRatio);
+        els.bgColorInput.value = prefs.bgColor;
+        els.bgColorHex.value = prefs.bgColor.toUpperCase();
+        els.stripMetadataCheckbox.checked = Boolean(prefs.stripMetadata);
+        els.icoSizeSelect.value = String(prefs.icoSize);
+        els.webmDurationInput.value = prefs.webmDuration;
+        els.webmFpsInput.value = String(prefs.webmFps);
+        els.pdfPageSizeSelect.value = prefs.pdfPageSize;
+        els.pdfOrientationSelect.value = prefs.pdfOrientation;
+        els.pdfMarginInput.value = prefs.pdfMargin;
+        els.pdfMergeAllCheckbox.checked = Boolean(prefs.pdfMergeAll);
+        renderFormatChips();
+        updateFormatSpecificOptions();
+      }
+
+      function createCardElement(item) {
+        const article = document.createElement('article');
+        article.id = `item-${item.id}`;
+        article.className = 'cyber-panel bg-[#0a0d1f] border border-cyan-400/25 hover:border-cyan-400/50 p-4 transition-colors shadow-[0_4px_20px_rgba(0,0,0,0.45)]';
+        els.itemsContainer.appendChild(article);
+      }
+
+      function renderCard(item) {
+        const article = document.getElementById(`item-${item.id}`);
+        if (!article) return;
+        const dict = I18N[prefs.lang];
+        const activeTarget = prefs.perFileMode ? item.targetFormat : prefs.outputFormat;
+
+        const perFileSelectHtml = prefs.perFileMode
+          ? `<select data-role="per-format" aria-label="Format output untuk ${escapeHtml(item.name)}"
+               class="cyber-input min-h-[44px] px-2.5 text-xs font-mono font-bold uppercase">
+               ${OUTPUT_FORMATS.map((f) => `<option value="${f.id}" ${f.id === activeTarget ? 'selected' : ''}>${f.label}</option>`).join('')}
+             </select>`
+          : '';
+
+        let statusLine = '';
+        if (item.status === 'processing' || item.status === 'queued') {
+          statusLine = `<span class="text-xs font-mono font-bold text-cyan-300 animate-pulse">${dict.processing}</span>`;
+        } else if (item.status === 'error') {
+          statusLine = `<span class="text-xs font-mono font-semibold text-fuchsia-400">${dict.errDecode(item.name)}</span>`;
+        } else {
+          statusLine = `
+            <span class="text-xs font-mono text-slate-400">${formatSize(item.origSize)}</span>
+            <span class="text-cyan-400 font-mono">→</span>
+            <span class="text-xs font-mono font-bold text-emerald-300">${formatSize(item.resultSize)}</span>
+            <span class="text-[11px] font-mono text-slate-500 hidden sm:inline">// ${item.width}×${item.height}px</span>
+          `;
+        }
+
+        const progressBar = (item.status === 'processing' || item.status === 'queued')
+          ? `<div class="w-full h-1.5 bg-[#04050d] border border-cyan-500/25 overflow-hidden mt-2">
+               <div class="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 transition-all duration-200" style="width:${item.progress}%"></div>
+             </div>`
+          : '';
+
+        const base64Actions = item.targetFormat === 'BASE64' && item.status === 'done'
+          ? `
+            <button type="button" data-role="copy-dataurl" class="cyber-btn min-h-[44px] px-3 border border-cyan-400/40 bg-[#04050d] hover:border-cyan-300 text-cyan-300 text-[11px] font-mono font-bold">
+              ${dict.copyDataUrl}
+            </button>
+            <button type="button" data-role="copy-raw" class="cyber-btn min-h-[44px] px-3 border border-cyan-400/40 bg-[#04050d] hover:border-cyan-300 text-cyan-300 text-[11px] font-mono font-bold">
+              ${dict.copyRawB64}
+            </button>
+          `
+          : '';
+
+        const canCompare = item.status === 'done' && ['JPG', 'PNG', 'WEBP', 'AVIF', 'GIF', 'BMP', 'ICO', 'SVG'].includes(item.targetFormat);
+
+        article.innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <div class="cyber-card w-16 h-16 checkerboard border border-cyan-400/35 overflow-hidden shrink-0 flex items-center justify-center">
+                <img src="${item.origUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-semibold text-sm sm:text-base text-white truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h3>
+                  <span class="cyber-tag px-2 py-0.5 text-[11px] font-mono font-bold bg-cyan-500/15 border border-cyan-400/40 text-cyan-300">
+                    ${item.inputFormat} → ${activeTarget}
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-1">${statusLine}</div>
+                ${progressBar}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
+              ${perFileSelectHtml}
+              ${base64Actions}
+              <button type="button" data-role="preview" ${item.status !== 'done' ? 'disabled' : ''}
+                class="cyber-btn min-h-[44px] px-3.5 border border-slate-600 bg-[#04050d] hover:border-cyan-300 hover:text-cyan-300 disabled:opacity-35 text-xs font-mono font-bold text-slate-200">
+                ${dict.previewBtn}
+              </button>
+              ${canCompare ? `
+                <button type="button" data-role="compare"
+                  class="cyber-btn min-h-[44px] px-3.5 border border-yellow-400/50 bg-yellow-400/10 text-yellow-300 hover:bg-yellow-400 hover:text-[#04050d] text-xs font-mono font-bold">
+                  ${dict.compareBtn}
+                </button>` : ''}
+              <button type="button" data-role="download" ${item.status !== 'done' ? 'disabled' : ''}
+                class="cyber-btn cyber-btn-cyan min-h-[44px] px-4 disabled:opacity-35 text-xs font-mono font-bold">
+                ${dict.downloadBtn}
+              </button>
+              <button type="button" data-role="remove" aria-label="${dict.removeBtn} ${escapeHtml(item.name)}"
+                class="cyber-btn min-h-[44px] min-w-[44px] border border-fuchsia-500/35 bg-[#04050d] hover:bg-fuchsia-500 hover:text-white text-fuchsia-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        const perSelect = article.querySelector('[data-role="per-format"]');
+        if (perSelect) {
+          perSelect.addEventListener('change', (e) => {
+            item.targetFormat = e.target.value;
+            updateFormatSpecificOptions();
+            convertSingleItem(item);
+          });
+        }
+
+        const copyUrlBtn = article.querySelector('[data-role="copy-dataurl"]');
+        if (copyUrlBtn) {
+          copyUrlBtn.addEventListener('click', () => copyText(item.dataUrl));
+        }
+
+        const copyRawBtn = article.querySelector('[data-role="copy-raw"]');
+        if (copyRawBtn) {
+          copyRawBtn.addEventListener('click', () => copyText(item.base64Raw));
+        }
+
+        article.querySelector('[data-role="preview"]').addEventListener('click', () => openPreviewModal(item, false));
+        const cmpBtn = article.querySelector('[data-role="compare"]');
+        if (cmpBtn) cmpBtn.addEventListener('click', () => openPreviewModal(item, true));
+        article.querySelector('[data-role="download"]').addEventListener('click', () => downloadItem(item));
+        article.querySelector('[data-role="remove"]').addEventListener('click', () => removeItemById(item.id));
+      }
+
+      async function copyText(text) {
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(I18N[prefs.lang].copiedToast, 'success');
+        } catch {
+          showToast(I18N[prefs.lang].errDecode('Clipboard'), 'error');
+        }
+      }
+
+      function updateBatchBar() {
+        const dict = I18N[prefs.lang];
+        if (!queue.length) {
+          els.batchBar.classList.add('hidden');
+          return;
+        }
+        els.batchBar.classList.remove('hidden');
+        const totalOrig = queue.reduce((s, i) => s + i.origSize, 0);
+        const done = queue.filter((i) => i.status === 'done');
+        const totalConv = done.reduce((s, i) => s + i.resultSize, 0);
+
+        els.batchSummaryText.textContent = dict.batchSummary(
+          queue.length,
+          formatSize(totalOrig),
+          done.length ? formatSize(totalConv) : dict.processing
+        );
+        els.downloadZipBtn.disabled = done.length === 0;
+      }
+
+      function openPreviewModal(item, compareMode) {
+        if (item.status !== 'done') return;
+        els.modalTitle.textContent = `${item.name} // ${item.inputFormat} → ${item.targetFormat}`;
+        els.modalMeta.textContent = `${formatSize(item.origSize)} → ${formatSize(item.resultSize)} // ${item.width}×${item.height}px`;
+        els.modalBody.innerHTML = '';
+
+        if (item.targetFormat === 'PDF') {
+          const iframe = document.createElement('iframe');
+          iframe.src = item.resultUrl;
+          iframe.className = 'w-full h-[68vh] border border-cyan-400/40 bg-white';
+          els.modalBody.appendChild(iframe);
+        } else if (item.targetFormat === 'WEBM') {
+          const video = document.createElement('video');
+          video.src = item.resultUrl;
+          video.controls = true;
+          video.autoplay = true;
+          video.loop = true;
+          video.className = 'max-h-[68vh] max-w-full border border-cyan-400/40';
+          els.modalBody.appendChild(video);
+        } else if (item.targetFormat === 'BASE64') {
+          const box = document.createElement('div');
+          box.className = 'w-full space-y-3';
+          const img = document.createElement('img');
+          img.src = item.dataUrl;
+          img.alt = item.name;
+          img.className = 'max-h-48 mx-auto checkerboard p-2 border border-cyan-400/30';
+          const ta = document.createElement('textarea');
+          ta.readOnly = true;
+          ta.rows = 8;
+          ta.value = item.dataUrl;
+          ta.className = 'cyber-input w-full p-3 text-xs font-mono';
+          box.appendChild(img);
+          box.appendChild(ta);
+          els.modalBody.appendChild(box);
+        } else if (compareMode) {
+          const stage = document.createElement('div');
+          stage.className = 'compare-stage checkerboard max-w-full';
+          stage.innerHTML = `
+            <img src="${item.resultUrl}" alt="Hasil" class="block max-h-[65vh] w-auto object-contain pointer-events-none" />
+            <div class="compare-before-clip" style="width: 50%;">
+              <img src="${item.origUrl}" alt="Asli" class="block max-h-[65vh] max-w-none object-contain pointer-events-none" />
+            </div>
+            <div class="compare-divider" style="left: 50%;" tabindex="0" role="slider" aria-label="Geser perbandingan sebelum dan sesudah" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <div class="compare-knob">↔</div>
+            </div>
+          `;
+          els.modalBody.appendChild(stage);
+
+          const afterImg = stage.querySelector('img');
+          const beforeImg = stage.querySelector('.compare-before-clip img');
+          const clip = stage.querySelector('.compare-before-clip');
+          const divider = stage.querySelector('.compare-divider');
+
+          const syncSizes = () => {
+            const r = afterImg.getBoundingClientRect();
+            if (r.width > 0) {
+              beforeImg.style.width = `${r.width}px`;
+              beforeImg.style.height = `${r.height}px`;
+            }
+          };
+          afterImg.onload = syncSizes;
+          requestAnimationFrame(syncSizes);
+
+          let dragging = false;
+          let pctVal = 50;
+          const setPct = (p) => {
+            pctVal = Math.max(0, Math.min(100, p));
+            clip.style.width = `${pctVal}%`;
+            divider.style.left = `${pctVal}%`;
+            divider.setAttribute('aria-valuenow', Math.round(pctVal));
+          };
+          const moveFromX = (clientX) => {
+            const rect = stage.getBoundingClientRect();
+            if (!rect.width) return;
+            setPct(((clientX - rect.left) / rect.width) * 100);
+          };
+
+          stage.addEventListener('pointerdown', (e) => {
+            dragging = true;
+            stage.setPointerCapture(e.pointerId);
+            moveFromX(e.clientX);
+          });
+          stage.addEventListener('pointermove', (e) => {
+            if (dragging) moveFromX(e.clientX);
+          });
+          stage.addEventListener('pointerup', () => { dragging = false; });
+          divider.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') { e.preventDefault(); setPct(pctVal - 4); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); setPct(pctVal + 4); }
+          });
+        } else {
+          const img = document.createElement('img');
+          img.src = item.resultUrl;
+          img.alt = item.name;
+          img.className = 'max-h-[66vh] max-w-full checkerboard border border-cyan-400/35 object-contain';
+          els.modalBody.appendChild(img);
+        }
+
+        els.previewModal.classList.remove('hidden');
+        els.closeModalBtn.focus();
+      }
+
+      function closeModal() {
+        els.previewModal.classList.add('hidden');
+        els.modalBody.innerHTML = '';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================
+      // 11. EVENT BINDING & BOOTSTRAP
+      // =========================================================
+      function bindAllEvents() {
+        els.langBtn.addEventListener('click', () => {
+          prefs.lang = prefs.lang === 'id' ? 'en' : 'id';
+          savePrefs();
+          applyLanguageToStatic();
+        });
+
+        els.dropzone.addEventListener('click', () => els.fileInput.click());
+        els.dropzone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            els.fileInput.click();
+          }
+        });
+
+        els.fileInput.addEventListener('change', (e) => {
+          handleFiles(e.target.files);
+          els.fileInput.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach((ev) => {
+          els.dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            els.dropzone.classList.add('border-cyan-300', 'bg-[#0e1535]');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach((ev) => {
+          els.dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            els.dropzone.classList.remove('border-cyan-300', 'bg-[#0e1535]');
+          });
+        });
+
+        els.dropzone.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files) {
+            handleFiles(e.dataTransfer.files);
+          }
+        });
+
+        window.addEventListener('paste', (e) => {
+          const clip = e.clipboardData;
+          if (!clip) return;
+          const files = [];
+          if (clip.items) {
+            for (const it of clip.items) {
+              if (it.kind === 'file') {
+                const f = it.getAsFile();
+                if (f) files.push(f);
+              }
+            }
+          }
+          if (files.length) {
+            handleFiles(files);
+            return;
+          }
+          const text = clip.getData('text/plain') || '';
+          if (text.trim().startsWith('data:image/') || /^[A-Za-z0-9+/=\s]{120,}$/.test(text.trim())) {
+            importBase64String(text.trim(), '');
+          }
+        });
+
+        els.toggleBase64InputBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          els.base64InputPanel.classList.toggle('hidden');
+        });
+
+        els.importBase64Btn.addEventListener('click', () => {
+          importBase64String(els.base64Textarea.value, els.base64NameInput.value);
+        });
+
+        els.perFileModeCheckbox.addEventListener('change', (e) => {
+          prefs.perFileMode = e.target.checked;
+          savePrefs();
+          updateFormatSpecificOptions();
+          queue.forEach((item) => renderCard(item));
+          scheduleDebouncedConvert();
+        });
+
+        els.qualityRange.addEventListener('input', (e) => {
+          prefs.quality = Number(e.target.value);
+          els.qualityText.textContent = `${prefs.quality}%`;
+          savePrefs();
+          scheduleDebouncedConvert();
+        });
+
+        els.widthInput.addEventListener('input', (e) => {
+          prefs.width = e.target.value.trim();
+          savePrefs();
+          scheduleDebouncedConvert();
+        });
+
+        els.heightInput.addEventListener('input', (e) => {
+          prefs.height = e.target.value.trim();
+          savePrefs();
+          scheduleDebouncedConvert();
+        });
+
+        els.lockRatioCheckbox.addEventListener('change', (e) => {
+          prefs.lockRatio = e.target.checked;
+          savePrefs();
+          scheduleDebouncedConvert();
+        });
+
+        els.bgColorInput.addEventListener('input', (e) => {
+          prefs.bgColor = e.target.value;
+          els.bgColorHex.value = e.target.value.toUpperCase();
+          savePrefs();
+          scheduleDebouncedConvert();
+        });
+
+        els.bgColorHex.addEventListener('input', (e) => {
+          const val = e.target.value.trim();
+          if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+            prefs.bgColor = val;
+            els.bgColorInput.value = val;
+            savePrefs();
+            scheduleDebouncedConvert();
+          }
+        });
+
+        els.stripMetadataCheckbox.addEventListener('change', (e) => {
+          prefs.stripMetadata = e.target.checked;
+          savePrefs();
+          scheduleDebouncedConvert();
+        });
+
+        ['icoSizeSelect', 'webmDurationInput', 'webmFpsInput', 'pdfPageSizeSelect', 'pdfOrientationSelect', 'pdfMarginInput', 'pdfMergeAllCheckbox'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.addEventListener('change', () => {
+            prefs.icoSize = Number(els.icoSizeSelect.value) || 64;
+            prefs.webmDuration = Number(els.webmDurationInput.value) || 2;
+            prefs.webmFps = Number(els.webmFpsInput.value) || 30;
+            prefs.pdfPageSize = els.pdfPageSizeSelect.value;
+            prefs.pdfOrientation = els.pdfOrientationSelect.value;
+            prefs.pdfMargin = Number(els.pdfMarginInput.value) || 0;
+            prefs.pdfMergeAll = els.pdfMergeAllCheckbox.checked;
+            savePrefs();
+            scheduleDebouncedConvert();
+          });
+        });
+
+        els.resetPrefsBtn.addEventListener('click', () => {
+          prefs = { ...defaultPrefs, lang: prefs.lang };
+          savePrefs();
+          syncInputsFromPrefs();
+          scheduleDebouncedConvert();
+        });
+
+        els.reconvertAllBtn.addEventListener('click', () => runBatchConversion());
+        els.clearAllBtn.addEventListener('click', clearAllItems);
+        els.downloadZipBtn.addEventListener('click', downloadAllZip);
+
+        els.closeModalBtn.addEventListener('click', closeModal);
+        els.previewModal.addEventListener('click', (e) => {
+          if (e.target === els.previewModal) closeModal();
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !els.previewModal.classList.contains('hidden')) {
+            closeModal();
+          }
+        });
+
+        window.addEventListener('beforeunload', () => {
+          queue.forEach((item) => {
+            if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+            if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+          });
+          if (workerBlobUrl) URL.revokeObjectURL(workerBlobUrl);
+        });
+      }
+
+      setupWorker();
+      syncInputsFromPrefs();
+      applyLanguageToStatic();
+      bindAllEvents();
+    })();
+  </script>
+</body>
+</html>
