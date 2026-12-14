@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth" data-accent="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Compressor — CyberKit // Cyberpunk Tools</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#e0feff', 100:'#b8fdff', 400:'#00e5ff', 500:'var(--neon)', 600:'#00d4ff', 700:'#00b8e6' },
+            cyber: { bg:'#05060f', panel:'#0d101f', panel2:'#12162e', line:'rgba(var(--neon-rgb),.35)', neon:'var(--neon)', pink:'#ff2d95', yellow:'#fcee0a', green:'#00ff9d', muted:'#8b9bb4', text:'#e6f7ff' }
+          },
+          fontFamily: {
+            display: ['Orbitron','Rajdhani','sans-serif'],
+            sans: ['Rajdhani','system-ui','sans-serif'],
+            mono: ['"Share Tech Mono"','monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root{ --neon:#00f0ff; --neon-rgb:0,240,255; --accent2:#ff2d95; --accent3:#fcee0a; --pink:#ff2d95; --yellow:#fcee0a; --green:#00ff9d; --bg:#05060f; --panel:#0d101f; --line:rgba(var(--neon-rgb),.35); --muted:#8b9bb4; --text:#e6f7ff; }
+    html[data-accent="cyan"]{ --neon:#00f0ff; --neon-rgb:0,240,255; --accent2:#ff2d95; --accent3:#fcee0a; --line:rgba(var(--neon-rgb),.35); }
+    html[data-accent="magenta"]{ --neon:#ff2d95; --neon-rgb:255,45,149; --accent2:#00f0ff; --accent3:#fcee0a; --line:rgba(255,45,149,.4); }
+    html[data-accent="volt"]{ --neon:#fcee0a; --neon-rgb:252,238,10; --accent2:#00f0ff; --accent3:#ff2d95; --line:rgba(252,238,10,.4); }
+    html[data-accent="toxic"]{ --neon:#00ff9d; --neon-rgb:0,255,157; --accent2:#00f0ff; --accent3:#fcee0a; --line:rgba(0,255,157,.4); }
+    html[data-accent="violet"]{ --neon:#b537f2; --neon-rgb:181,55,242; --accent2:#00f0ff; --accent3:#ff2d95; --line:rgba(181,55,242,.45); }
+    .bg-neon{ background-color:var(--neon) !important; }
+    .text-neon{ color:var(--neon) !important; }
+    .text-accent2{ color:var(--accent2) !important; }
+    .border-neon{ border-color:var(--neon) !important; }
+    .border-neon-soft{ border-color:rgba(var(--neon-rgb),.35) !important; }
+    .bg-neon-soft{ background-color:rgba(var(--neon-rgb),.10) !important; }
+    .shadow-neon{ box-shadow:0 0 18px rgba(var(--neon-rgb),.55) !important; }
+    .cyber-gradient{ background:linear-gradient(90deg, var(--neon), var(--accent2), var(--accent3)) !important; }
+    #accentDot{ background:var(--neon); box-shadow:0 0 12px var(--neon); }
+    *{ -webkit-tap-highlight-color: transparent; }
+    body{ background-color:var(--bg); background-image: linear-gradient(rgba(var(--neon-rgb),.06) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--neon-rgb),.06) 1px, transparent 1px), radial-gradient(600px 300px at 15% 0%, rgba(var(--neon-rgb),.12), transparent 60%), radial-gradient(600px 300px at 90% 10%, rgba(255,45,149,.10), transparent 60%); background-size: 32px 32px, 32px 32px, auto, auto; }
+    body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:5; background: repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px); }
+    .font-display{ font-family:Orbitron,Rajdhani,sans-serif; }
+    .cyber-panel{ background:linear-gradient(180deg, rgba(var(--neon-rgb),.06), rgba(0,240,255,0) 40%), #0d101f; border:1px solid var(--line); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); box-shadow: 0 0 0 1px rgba(var(--neon-rgb),.08), 0 12px 40px rgba(0,0,0,.5), 0 0 22px rgba(var(--neon-rgb),.08); position:relative; }
+    .cyber-panel::before{ content:""; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--neon), var(--pink), var(--yellow)); opacity:.9; }
+    .cyber-title{ letter-spacing:.14em; text-shadow:0 0 12px rgba(0,240,255,.65); }
+    .cyber-badge{ font-family:"Share Tech Mono",monospace; font-size:10px; letter-spacing:.18em; padding:4px 8px; border:1px solid var(--line); color:var(--neon); background:rgba(var(--neon-rgb),.08); }
+    .cyber-btn-primary{ background:var(--neon); color:#05060f; font-family:Orbitron,sans-serif; font-size:13px; letter-spacing:.12em; font-weight:800; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); box-shadow:0 0 18px rgba(0,240,255,.45); transition:.15s; }
+    .cyber-btn-primary:hover{ filter:brightness(1.15); transform:translateY(-1px); }
+    .cyber-btn-ghost{ border:1px solid var(--line); color:var(--neon); background:rgba(var(--neon-rgb),.06); font-family:Orbitron,sans-serif; font-size:12px; letter-spacing:.1em; font-weight:700; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+    .cyber-btn-ghost:hover{ background:rgba(0,240,255,.14); }
+    .cyber-btn-danger{ border:1px solid rgba(255,45,149,.6); color:#ff7ab8; background:rgba(255,45,149,.08); font-family:Orbitron,sans-serif; font-size:12px; letter-spacing:.1em; font-weight:700; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+    .cyber-btn-danger:hover{ background:rgba(255,45,149,.16); }
+    .cyber-input, select.cyber-input{ background:#05060f !important; border:1px solid var(--line) !important; color:var(--text) !important; border-radius:0 !important; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+    .cyber-input:focus{ border-color:var(--neon) !important; box-shadow:0 0 0 2px rgba(var(--neon-rgb),.25), 0 0 16px rgba(var(--neon-rgb),.25); outline:none; }
+    .cyber-input::placeholder{ color:#5a6b84; }
+    select.cyber-input option{ background:#0d101f; color:#e6f7ff; }
+    kbd{ background:#05060f !important; border:1px solid var(--line) !important; color:var(--neon) !important; font-family:"Share Tech Mono",monospace; }
+    /* Slider */
+    input[type="range"]{ -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; min-height:44px; }
+    input[type="range"]::-webkit-slider-runnable-track{ height:8px; background:#0a1a22; border:1px solid var(--line); }
+    input[type="range"]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:22px; height:22px; background:var(--neon); border:2px solid #05060f; box-shadow:0 0 12px var(--neon); margin-top:-8px; transform:rotate(45deg); border-radius:0; }
+    input[type="range"]::-moz-range-track{ height:8px; background:#0a1a22; border:1px solid var(--line); }
+    input[type="range"]::-moz-range-thumb{ width:20px; height:20px; background:var(--neon); border:2px solid #05060f; box-shadow:0 0 12px var(--neon); border-radius:0; transform:rotate(45deg); }
+    input[type="range"]:focus-visible::-webkit-slider-thumb{ outline:2px solid var(--yellow); outline-offset:2px; }
+    .checkerboard{ background-color:#05060f; background-image: linear-gradient(45deg, #12162e 25%, transparent 25%), linear-gradient(-45deg, #12162e 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #12162e 75%), linear-gradient(-45deg, transparent 75%, #12162e 75%); background-size:16px 16px; background-position:0 0, 0 8px, 8px -8px, -8px 0; }
+    .compare-container{ position:relative; user-select:none; touch-action:none; overflow:hidden; }
+    .compare-overlay{ position:absolute; inset:0; overflow:hidden; }
+    .compare-handle{ position:absolute; top:0; bottom:0; width:3px; background:var(--neon); box-shadow:0 0 14px var(--neon); cursor:ew-resize; z-index:20; }
+    .compare-knob{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:44px; height:44px; background:var(--neon); color:#05060f; border:2px solid #05060f; display:flex; align-items:center; justify-content:center; box-shadow:0 0 18px var(--neon); }
+    /* Toast */
+    #toastContainer > div{ background:#0d101f !important; border:1px solid var(--line) !important; color:var(--text) !important; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); box-shadow:0 0 18px rgba(var(--neon-rgb),.18); }
+    /* Override tailwind slate/white yang masih kebawa dari template lama */
+    .bg-white, .dark\:bg-slate-900{ background-color:#0d101f !important; }
+    .bg-slate-100, .dark\:bg-slate-800{ background-color:#12162e !important; }
+    .border-slate-200, .border-slate-300, .dark\:border-slate-700, .dark\:border-slate-800{ border-color:rgba(var(--neon-rgb),.25) !important; }
+    .text-slate-500, .text-slate-400, .dark\:text-slate-400{ color:#8b9bb4 !important; }
+    .text-slate-900, .dark\:text-white{ color:#e6f7ff !important; }
+  </style>
+</head>
+<body class="bg-[#05060f] text-[#e6f7ff] min-h-screen flex flex-col antialiased font-sans">
+
+  <!-- Header CyberKit -->
+  <header class="sticky top-0 z-40 bg-[#05060f]/90 backdrop-blur border-b border-neon-soft">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="cyber-btn-ghost min-h-[40px] px-3 flex items-center gap-2 !text-[11px]">← CYBERKIT</a>
+        <div class="w-10 h-10 bg-neon text-[#05060f] flex items-center justify-center shadow-neon" style="clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight cyber-title">IMAGE <span class="text-accent2">COMPRESSOR</span></h1>
+          <p data-i18n="privacyBadge" class="text-[11px] font-mono tracking-wider text-[#8b9bb4]">100% LOKAL • TANPA UNGGAH SERVER • CYBERKIT</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-block cyber-badge">IMG // COMPRESS</span>
+        <button id="langToggle" type="button" aria-label="Ganti Bahasa / Switch Language" class="cyber-btn-ghost min-h-[44px] min-w-[44px] px-3">ID / EN</button>
+        <button id="themeToggle" type="button" aria-label="Ganti Mode Warna Cyberpunk" title="Ganti Mode Warna — klik untuk ganti CYAN / MAGENTA / VOLT / TOXIC / VIOLET" class="cyber-btn-ghost min-h-[44px] px-3 flex items-center gap-2">
+          <span id="accentDot" class="w-3 h-3 rotate-45 shrink-0"></span>
+          <span id="accentLabel" class="font-mono text-[11px] tracking-[.18em]">CYAN</span>
+          <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a4 4 0 014-4h4a4 4 0 014 4v2a4 4 0 01-4 4H7a4 4 0 00-4 4v2a4 4 0 004 4h10a4 4 0 004-4v-2a4 4 0 00-4-4H9" /></svg>
+        </button>
+      </div>
+    </div>
+    <div class="h-[2px] cyber-gradient"></div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="font-mono text-[11px] tracking-[.25em] text-neon">CYBERKIT // TOOLS HUB — MODULE 02</p>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">KOMPRES GAMBAR <span class="text-neon">INSTAN</span></h2>
+        <p class="text-sm text-[#8b9bb4]">Kecilke tekstur & sprite buat game & web, kualitas tetep tajam. Batch, compare, ZIP — kabeh neng browser.</p>
+      </div>
+      <div class="flex gap-2"><span class="cyber-badge">BATCH 20</span><span class="cyber-badge !text-[#fcee0a] !border-[#fcee0a]/40">MAX 50MB</span><span class="cyber-badge !text-[#00ff9d] !border-[#00ff9d]/40">WEB WORKER</span></div>
+    </div>
+
+    <!-- Dropzone -->
+    <section aria-labelledby="dropzoneTitle">
+      <div id="dropzone" tabindex="0" role="button" aria-label="Area unggah gambar. Klik, seret file ke sini, atau tempel dari clipboard"
+        class="group relative cyber-panel border-2 border-dashed !border-neon-soft hover:!border-neon p-8 sm:p-12 text-center cursor-pointer transition-all">
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" aria-hidden="true" />
+        <div class="mx-auto w-16 h-16 bg-neon-soft text-neon border border-neon-soft flex items-center justify-center mb-4 group-hover:scale-105 transition-transform" style="clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <h2 id="dropzoneTitle" data-i18n="dropTitle" class="font-display text-lg sm:text-xl font-bold mb-1 tracking-wide">
+          Seret & lepas gambar ke sini, atau klik untuk memilih
+        </h2>
+        <p data-i18n="dropSubtitle" class="text-sm text-[#8b9bb4] max-w-md mx-auto mb-4">
+          Mendukung JPG, PNG, dan WebP hingga 20 file sekaligus. Bisa juga tempel langsung dengan <kbd class="px-1.5 py-0.5 text-xs font-semibold">Ctrl + V</kbd>.
+        </p>
+        <span data-i18n="selectBtn" class="cyber-btn-primary inline-flex items-center justify-center min-h-[44px] px-6">
+          Pilih Gambar
+        </span>
+      </div>
+    </section>
+
+    <!-- Panel Pengaturan Kompresi -->
+    <section aria-labelledby="settingsHeading" class="cyber-panel p-5 sm:p-6"><div class="flex items-center gap-2 mb-1"><span class="cyber-badge">SETTINGS // 01</span><span class="text-[11px] font-mono text-[#8b9bb4] tracking-widest">KOMPRESI • BATCH 20 FILE • MAX 50MB</span></div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="settingsHeading" data-i18n="settingsTitle" class="font-display font-bold text-base sm:text-lg flex items-center gap-2 tracking-wide">
+          <svg class="w-5 h-5 text-neon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span>Pengaturan Kompresi</span>
+        </h2>
+        <button id="resetSettingsBtn" type="button" data-i18n="resetBtn"
+          class="cyber-btn-ghost min-h-[44px] px-3 !text-[11px]">
+          Reset Default
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Kualitas -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center">
+            <label for="qualitySlider" data-i18n="qualityLabel" class="text-sm font-medium">Kualitas</label>
+            <span id="qualityValue" class="text-sm font-bold text-neon font-mono">80%</span>
+          </div>
+          <input id="qualitySlider" type="range" min="10" max="100" value="80" class="w-full" />
+          <p data-i18n="qualityHint" class="text-xs text-[#8b9bb4]">Otomatis disesuaikan jika target KB diisi</p>
+        </div>
+
+        <!-- Ukuran Maksimum (px) -->
+        <div class="space-y-1.5">
+          <label for="maxDimensionInput" data-i18n="maxDimLabel" class="block text-sm font-medium">Ukuran Maksimum (px)</label>
+          <input id="maxDimensionInput" type="number" min="50" max="10000" step="10" placeholder="Asli (contoh: 1920)"
+            class="cyber-input w-full min-h-[44px] px-3.5 text-sm" />
+          <p data-i18n="maxDimHint" class="text-xs text-[#8b9bb4]">Lebar/tinggi terpanjang (rasio terjaga)</p>
+        </div>
+
+        <!-- Format Output -->
+        <div class="space-y-1.5">
+          <label for="formatSelect" data-i18n="formatLabel" class="block text-sm font-medium">Format Output</label>
+          <select id="formatSelect"
+            class="cyber-input w-full min-h-[44px] px-3.5 text-sm">
+            <option value="original" data-i18n="formatOriginal">Sama dengan Asli</option>
+            <option value="image/jpeg">JPG / JPEG</option>
+            <option value="image/webp">WebP (Paling Hemat)</option>
+            <option value="image/png">PNG (Lossless)</option>
+          </select>
+          <p data-i18n="formatHint" class="text-xs text-[#8b9bb4]">WebP & JPG optimal untuk foto</p>
+        </div>
+
+        <!-- Target Ukuran Maksimal (KB) -->
+        <div class="space-y-1.5">
+          <label for="targetSizeInput" data-i18n="targetSizeLabel" class="block text-sm font-medium">Target Maksimal (KB)</label>
+          <input id="targetSizeInput" type="number" min="5" max="50000" step="5" placeholder="Opsional (misal: 200)"
+            class="cyber-input w-full min-h-[44px] px-3.5 text-sm" />
+          <p data-i18n="targetSizeHint" class="text-xs text-[#8b9bb4]">Kosongkan untuk kompresi standar</p>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- Action Bar & Ringkasan Total (Muncul saat ada file) -->
+    <section id="batchActionsSection" class="hidden cyber-panel p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold font-mono">
+            <span id="fileCountText">0 gambar</span>
+            <span class="mx-1.5 text-neon">•</span>
+            <span id="totalSavingsText" class="text-[#00ff9d]">0 KB → 0 KB</span>
+          </p>
+          <p id="workerStatusText" class="text-xs text-[#8b9bb4] mt-0.5 font-mono"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="clearAllBtn" type="button"
+            class="cyber-btn-danger min-h-[44px] px-4 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span data-i18n="clearAllBtn">Hapus Semua</span>
+          </button>
+
+          <button id="downloadAllBtn" type="button"
+            class="cyber-btn-primary min-h-[44px] px-5 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span data-i18n="downloadAllBtn">Unduh Semua (ZIP)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Hasil Gambar -->
+    <section aria-label="Daftar hasil kompresi" id="imageList" class="space-y-3"></section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-neon-soft py-5 text-center text-xs text-[#8b9bb4] font-mono"><p class="mb-1 tracking-widest text-neon">CYBERKIT // IMAGE COMPRESSOR — 100% LOKAL</p>
+    <p data-i18n="footerText">Semua proses kompresi gambar dilakukan sepenuhnya di perangkat Anda menggunakan HTML5 Canvas & Web Worker.</p>
+  </footer>
+
+  <!-- Modal Perbandingan Before / After -->
+  <div id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle"
+    class="fixed inset-0 z-50 hidden bg-[#05060f]/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="cyber-panel max-w-4xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-neon-soft flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="compareModalTitle" class="font-display font-bold text-sm sm:text-base truncate tracking-wide">Perbandingan Gambar</h3>
+          <p id="compareModalStats" class="text-xs text-[#8b9bb4]"></p>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Tutup perbandingan"
+          class="cyber-btn-ghost min-h-[44px] min-w-[44px] flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Area Slider Visual -->
+      <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-[#05060f]">
+        <div id="compareStage" class="compare-container checkerboard max-w-full border border-neon-soft">
+          <img id="compareAfterImg" alt="Hasil kompresi" class="block max-h-[62vh] w-auto object-contain pointer-events-none" />
+          <div id="compareBeforeOverlay" class="compare-overlay" style="width: 50%;">
+            <img id="compareBeforeImg" alt="Gambar asli" class="block max-h-[62vh] max-w-none object-contain pointer-events-none" />
+          </div>
+          <div id="compareHandle" class="compare-handle" style="left: 50%;" tabindex="0" role="slider" aria-label="Geser perbandingan sebelum dan sesudah" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <div class="compare-knob">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3m8-6l3 3-3 3" />
+              </svg>
+            </div>
+          </div>
+          <!-- Label Badge -->
+          <span data-i18n="beforeLabel" class="absolute top-3 left-3 z-10 px-2.5 py-1 bg-[#05060f]/80 text-[#e6f7ff] border border-neon-soft text-xs font-mono tracking-widest backdrop-blur-sm">Asli</span>
+          <span data-i18n="afterLabel" class="absolute top-3 right-3 z-10 px-2.5 py-1 bg-neon text-[#05060f] text-xs font-mono font-bold tracking-widest">Hasil</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Toast Notifikasi -->
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // 1. KONFIGURASI & KAMUS BAHASA (ID / EN)
+      // ==========================================
+      const MAX_FILES = 20;
+      const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB per file
+      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+      const STORAGE_KEY = 'img_compressor_prefs_v1';
+      const ACCENTS = ['cyan','magenta','volt','toxic','violet'];
+      const ACCENT_LABELS = { cyan:'CYAN', magenta:'MAGENTA', volt:'VOLT', toxic:'TOXIC', violet:'VIOLET' };
+
+      const I18N = {
+        id: {
+          privacyBadge: '100% LOKAL • TANPA UNGGAH SERVER • CYBERKIT',
+          dropTitle: 'Seret & lepas gambar ke sini, atau klik untuk memilih',
+          dropSubtitle: 'Mendukung JPG, PNG, dan WebP hingga 20 file sekaligus. Bisa juga tempel langsung dengan Ctrl + V.',
+          selectBtn: 'Pilih Gambar',
+          settingsTitle: 'Pengaturan Kompresi',
+          resetBtn: 'Reset Default',
+          qualityLabel: 'Kualitas',
+          qualityHint: 'Otomatis disesuaikan jika target KB diisi',
+          maxDimLabel: 'Ukuran Maksimum (px)',
+          maxDimHint: 'Lebar/tinggi terpanjang (rasio terjaga)',
+          formatLabel: 'Format Output',
+          formatOriginal: 'Sama dengan Asli',
+          formatHint: 'WebP & JPG optimal untuk foto',
+          targetSizeLabel: 'Target Maksimal (KB)',
+          targetSizeHint: 'Kosongkan untuk kompresi standar',
+          clearAllBtn: 'Hapus Semua',
+          downloadAllBtn: 'Unduh Semua (ZIP)',
+          footerText: 'Semua proses kompresi gambar dilakukan sepenuhnya di perangkat Anda menggunakan HTML5 Canvas & Web Worker.',
+          beforeLabel: 'Asli',
+          afterLabel: 'Hasil',
+          compareBtn: 'Bandingkan',
+          downloadBtn: 'Unduh',
+          removeBtn: 'Hapus',
+          processing: 'Memproses...',
+          saved: 'hemat',
+          larger: 'lebih besar',
+          filesCount: (n) => `${n} gambar`,
+          workerActive: 'Mode cepat: Web Worker + OffscreenCanvas aktif',
+          workerFallback: 'Mode kompatibel: Main-thread Canvas aktif',
+          errInvalidType: (name) => `Format "${name}" tidak didukung. Gunakan JPG, PNG, atau WebP.`,
+          errTooLarge: (name) => `Ukuran "${name}" melebihi batas 50 MB.`,
+          errMaxFiles: `Maksimal ${MAX_FILES} gambar dalam satu batch.`,
+          errCorrupt: (name) => `Gagal membaca gambar "${name}". File mungkin rusak.`,
+          toastPasted: (n) => `${n} gambar ditempel dari clipboard.`,
+          toastZipReady: 'File ZIP berhasil dibuat dan diunduh.',
+          toastZipError: 'Gagal membuat arsip ZIP.',
+          toastCleared: 'Semua gambar telah dihapus.',
+          toastReset: 'Pengaturan dikembalikan ke default.',
+          accentToast: 'Mode warna: '
+        },
+        en: {
+          privacyBadge: '100% LOCAL • NO SERVER UPLOADS • CYBERKIT',
+          dropTitle: 'Drag & drop images here, or click to select',
+          dropSubtitle: 'Supports JPG, PNG, and WebP up to 20 files at once. You can also paste directly using Ctrl + V.',
+          selectBtn: 'Select Images',
+          settingsTitle: 'Compression Settings',
+          resetBtn: 'Reset Default',
+          qualityLabel: 'Quality',
+          qualityHint: 'Auto-adjusted when target KB is set',
+          maxDimLabel: 'Max Dimension (px)',
+          maxDimHint: 'Longest side (aspect ratio preserved)',
+          formatLabel: 'Output Format',
+          formatOriginal: 'Same as Original',
+          formatHint: 'WebP & JPG are optimal for photos',
+          targetSizeLabel: 'Max Target Size (KB)',
+          targetSizeHint: 'Leave empty for standard compression',
+          clearAllBtn: 'Clear All',
+          downloadAllBtn: 'Download All (ZIP)',
+          footerText: 'All image compression runs completely on your device using HTML5 Canvas & Web Worker.',
+          beforeLabel: 'Original',
+          afterLabel: 'Compressed',
+          compareBtn: 'Compare',
+          downloadBtn: 'Download',
+          removeBtn: 'Remove',
+          processing: 'Processing...',
+          saved: 'saved',
+          larger: 'larger',
+          filesCount: (n) => `${n} image${n > 1 ? 's' : ''}`,
+          workerActive: 'Fast mode: Web Worker + OffscreenCanvas active',
+          workerFallback: 'Compatibility mode: Main-thread Canvas active',
+          errInvalidType: (name) => `Unsupported format "${name}". Use JPG, PNG, or WebP.`,
+          errTooLarge: (name) => `"${name}" exceeds the 50 MB limit.`,
+          errMaxFiles: `Maximum ${MAX_FILES} images allowed per batch.`,
+          errCorrupt: (name) => `Failed to decode "${name}". File may be corrupted.`,
+          toastPasted: (n) => `${n} image(s) pasted from clipboard.`,
+          toastZipReady: 'ZIP archive created and downloaded.',
+          toastZipError: 'Failed to create ZIP archive.',
+          toastCleared: 'All images cleared.',
+          toastReset: 'Settings reset to default.',
+          accentToast: 'Color mode: '
+        }
+      };
+
+      // ==========================================
+      // 2. STATE APLIKASI & PREFERENSI
+      // ==========================================
+      const defaultPrefs = {
+        lang: 'id',
+        accent: 'cyan', // cyan | magenta | volt | toxic | violet — tetep dark, tetep cyberpunk
+        quality: 80,
+        maxDimension: '',
+        format: 'original',
+        targetSizeKB: ''
+      };
+
+      let prefs = loadPrefs(); if(!prefs.accent) prefs.accent='cyan';
+      let items = []; // { id, file, name, origSize, origUrl, compBlob, compUrl, compSize, width, height, status, progress, jobId }
+      let jobCounter = 0;
+      let debounceTimer = null;
+
+      // ==========================================
+      // 3. INLINE WEB WORKER (OFFSCREENCANVAS)
+      // ==========================================
+      const supportsOffscreenWorker = typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined';
+      let worker = null;
+      let workerUrl = null;
+      const pendingWorkerJobs = new Map();
+
+      function initWorker() {
+        if (!supportsOffscreenWorker) return;
+        const workerCode = `
+          self.onmessage = async (e) => {
+            const { jobId, file, settings } = e.data;
+            try {
+              self.postMessage({ jobId, type: 'progress', progress: 25 });
+              const bitmap = await createImageBitmap(file);
+              let { width, height } = bitmap;
+
+              const maxDim = parseInt(settings.maxDimension, 10);
+              if (maxDim > 0 && (width > maxDim || height > maxDim)) {
+                if (width >= height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+
+              const canvas = new OffscreenCanvas(width, height);
+              const ctx = canvas.getContext('2d');
+              const outputMime = settings.format === 'original' ? file.type : settings.format;
+
+              if (outputMime === 'image/jpeg') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+              }
+              ctx.drawImage(bitmap, 0, 0, width, height);
+              bitmap.close();
+
+              self.postMessage({ jobId, type: 'progress', progress: 60 });
+
+              const targetBytes = settings.targetSizeKB ? parseFloat(settings.targetSizeKB) * 1024 : 0;
+              let quality = settings.quality / 100;
+              let blob = await canvas.convertToBlob({ type: outputMime, quality });
+
+              // Binary search kualitas jika target ukuran ditentukan dan format mendukung lossy
+              if (targetBytes > 0 && blob.size > targetBytes && (outputMime === 'image/jpeg' || outputMime === 'image/webp')) {
+                let minQ = 0.05;
+                let maxQ = quality;
+                let bestBlob = blob;
+                for (let i = 0; i < 6; i++) {
+                  const midQ = (minQ + maxQ) / 2;
+                  const testBlob = await canvas.convertToBlob({ type: outputMime, quality: midQ });
+                  if (testBlob.size <= targetBytes) {
+                    bestBlob = testBlob;
+                    minQ = midQ;
+                  } else {
+                    maxQ = midQ;
+                    if (testBlob.size < bestBlob.size) bestBlob = testBlob;
+                  }
+                }
+                blob = bestBlob;
+              }
+
+              self.postMessage({
+                jobId,
+                type: 'done',
+                blob,
+                width,
+                height,
+                outputMime
+              });
+            } catch (err) {
+              self.postMessage({ jobId, type: 'error', error: err.message || 'Worker error' });
+            }
+          };
+        `;
+
+        const blob = new Blob([workerCode], { type: 'application/javascript' });
+        workerUrl = URL.createObjectURL(blob);
+        worker = new Worker(workerUrl);
+
+        worker.onmessage = (e) => {
+          const { jobId, type, progress, blob, width, height, outputMime, error } = e.data;
+          const job = pendingWorkerJobs.get(jobId);
+          if (!job) return;
+
+          if (type === 'progress') {
+            job.onProgress(progress);
+          } else if (type === 'done') {
+            pendingWorkerJobs.delete(jobId);
+            job.resolve({ blob, width, height, outputMime });
+          } else if (type === 'error') {
+            pendingWorkerJobs.delete(jobId);
+            job.reject(new Error(error));
+          }
+        };
+      }
+
+      // Fallback kompresi menggunakan Canvas standar di Main Thread
+      async function compressWithMainCanvas(file, settings, onProgress) {
+        onProgress(25);
+        const imgUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error('Image load failed'));
+            image.src = imgUrl;
+          });
+
+          let width = img.naturalWidth;
+          let height = img.naturalHeight;
+          const maxDim = parseInt(settings.maxDimension, 10);
+
+          if (maxDim > 0 && (width > maxDim || height > maxDim)) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          const outputMime = settings.format === 'original' ? file.type : settings.format;
+
+          if (outputMime === 'image/jpeg') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          onProgress(60);
+
+          const toBlobAsync = (q) => new Promise((res) => canvas.toBlob(res, outputMime, q));
+          const targetBytes = settings.targetSizeKB ? parseFloat(settings.targetSizeKB) * 1024 : 0;
+          let quality = settings.quality / 100;
+          let blob = await toBlobAsync(quality);
+
+          if (targetBytes > 0 && blob.size > targetBytes && (outputMime === 'image/jpeg' || outputMime === 'image/webp')) {
+            let minQ = 0.05;
+            let maxQ = quality;
+            let bestBlob = blob;
+            for (let i = 0; i < 6; i++) {
+              const midQ = (minQ + maxQ) / 2;
+              const testBlob = await toBlobAsync(midQ);
+              if (testBlob.size <= targetBytes) {
+                bestBlob = testBlob;
+                minQ = midQ;
+              } else {
+                maxQ = midQ;
+                if (testBlob.size < bestBlob.size) bestBlob = testBlob;
+              }
+            }
+            blob = bestBlob;
+          }
+
+          return { blob, width, height, outputMime };
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+        }
+      }
+
+      function runCompressionJob(file, settings, onProgress) {
+        if (worker) {
+          const jobId = ++jobCounter;
+          return new Promise((resolve, reject) => {
+            pendingWorkerJobs.set(jobId, { resolve, reject, onProgress });
+            worker.postMessage({ jobId, file, settings });
+          });
+        }
+        return compressWithMainCanvas(file, settings, onProgress);
+      }
+
+      // ==========================================
+      // 4. DOM ELEMENTS & INITIALIZATION
+      // ==========================================
+      const els = {
+        langToggle: document.getElementById('langToggle'),
+        themeToggle: document.getElementById('themeToggle'),
+        dropzone: document.getElementById('dropzone'),
+        fileInput: document.getElementById('fileInput'),
+        qualitySlider: document.getElementById('qualitySlider'),
+        qualityValue: document.getElementById('qualityValue'),
+        maxDimensionInput: document.getElementById('maxDimensionInput'),
+        formatSelect: document.getElementById('formatSelect'),
+        targetSizeInput: document.getElementById('targetSizeInput'),
+        resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+        batchActionsSection: document.getElementById('batchActionsSection'),
+        fileCountText: document.getElementById('fileCountText'),
+        totalSavingsText: document.getElementById('totalSavingsText'),
+        workerStatusText: document.getElementById('workerStatusText'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        downloadAllBtn: document.getElementById('downloadAllBtn'),
+        imageList: document.getElementById('imageList'),
+        compareModal: document.getElementById('compareModal'),
+        compareModalTitle: document.getElementById('compareModalTitle'),
+        compareModalStats: document.getElementById('compareModalStats'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        compareStage: document.getElementById('compareStage'),
+        compareBeforeOverlay: document.getElementById('compareBeforeOverlay'),
+        compareBeforeImg: document.getElementById('compareBeforeImg'),
+        compareAfterImg: document.getElementById('compareAfterImg'),
+        compareHandle: document.getElementById('compareHandle'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      function init() {
+        initWorker();
+        applyAccent();
+        syncControlsWithPrefs();
+        applyLanguage();
+        bindEvents();
+      }
+
+      // ==========================================
+      // 5. HELPER FUNCTIONS (FORMAT, STORAGE, TOAST)
+      // ==========================================
+      function loadPrefs() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return { ...defaultPrefs, ...(saved || {}) };
+        } catch {
+          return { ...defaultPrefs };
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        } catch {
+          // Abaikan jika storage penuh/diblokir
+        }
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+        const locale = prefs.lang === 'id' ? 'id-ID' : 'en-US';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) {
+          return `${(bytes / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} KB`;
+        }
+        return `${(bytes / (1024 * 1024)).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 })} MB`;
+      }
+
+      function getExtensionFromMime(mime) {
+        if (mime === 'image/jpeg') return 'jpg';
+        if (mime === 'image/webp') return 'webp';
+        if (mime === 'image/png') return 'png';
+        return 'jpg';
+      }
+
+      function buildOutputFilename(origName, outputMime) {
+        const base = origName.replace(/\.[^/.]+$/, '');
+        const ext = getExtensionFromMime(outputMime);
+        return `${base}-compressed.${ext}`;
+      }
+
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'bg-[#0d101f] text-[#e6f7ff] border-neon-soft',
+          success: 'bg-[#00ff9d]/15 text-[#00ff9d] border-[#00ff9d]/50',
+          error: 'bg-[#ff2d95]/15 text-[#ff7ab8] border-[#ff2d95]/60'
+        };
+        toast.className = `pointer-events-auto px-4 py-3 border text-sm font-medium font-mono transition-all duration-200 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 220);
+        }, 3400);
+      }
+
+      // ==========================================
+      // 6. TEMA & BAHASA
+      // ==========================================
+      function applyAccent() {
+        // Cyberpunk selalu dark, yang diganti cuma mode warna neon-nya
+        if (!ACCENTS.includes(prefs.accent)) prefs.accent = 'cyan';
+        document.documentElement.classList.add('dark');
+        document.documentElement.dataset.accent = prefs.accent;
+        const label = ACCENT_LABELS[prefs.accent] || 'CYAN';
+        const labelEl = document.getElementById('accentLabel');
+        if (labelEl) labelEl.textContent = label;
+        const badgeEl = document.getElementById('accentBadge');
+        if (badgeEl) badgeEl.textContent = 'MODE: ' + label;
+      }
+      function cycleAccent() {
+        const idx = ACCENTS.indexOf(prefs.accent);
+        prefs.accent = ACCENTS[(idx + 1) % ACCENTS.length];
+        savePrefs();
+        applyAccent();
+        const dict = I18N[prefs.lang];
+        const label = ACCENT_LABELS[prefs.accent];
+        showToast((dict.accentToast || 'Mode warna: ') + label, 'info');
+      }
+
+      function applyLanguage() {
+        const dict = I18N[prefs.lang];
+        document.documentElement.lang = prefs.lang;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (typeof dict[key] === 'string') {
+            el.textContent = dict[key];
+          }
+        });
+        els.workerStatusText.textContent = worker ? dict.workerActive : dict.workerFallback;
+        updateBatchSummary();
+        renderAllItems();
+      }
+
+      function syncControlsWithPrefs() {
+        els.qualitySlider.value = prefs.quality;
+        els.qualityValue.textContent = `${prefs.quality}%`;
+        els.maxDimensionInput.value = prefs.maxDimension;
+        els.formatSelect.value = prefs.format;
+        els.targetSizeInput.value = prefs.targetSizeKB;
+      }
+
+      // ==========================================
+      // 7. PENANGANAN FILE & KOMPRESI
+      // ==========================================
+      function handleIncomingFiles(fileList) {
+        const dict = I18N[prefs.lang];
+        const incoming = Array.from(fileList || []);
+        if (!incoming.length) return;
+
+        const remainingSlots = MAX_FILES - items.length;
+        if (remainingSlots <= 0) {
+          showToast(dict.errMaxFiles, 'error');
+          return;
+        }
+
+        if (incoming.length > remainingSlots) {
+          showToast(dict.errMaxFiles, 'error');
+        }
+
+        const validFiles = incoming.slice(0, remainingSlots).filter((file) => {
+          if (!ALLOWED_TYPES.includes(file.type)) {
+            showToast(dict.errInvalidType(file.name), 'error');
+            return false;
+          }
+          if (file.size > MAX_FILE_SIZE_BYTES) {
+            showToast(dict.errTooLarge(file.name), 'error');
+            return false;
+          }
+          return true;
+        });
+
+        validFiles.forEach((file) => {
+          const item = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            file,
+            name: file.name || `clipboard-${Date.now()}.png`,
+            origSize: file.size,
+            origUrl: URL.createObjectURL(file),
+            compBlob: null,
+            compUrl: null,
+            compSize: 0,
+            outputMime: file.type,
+            width: 0,
+            height: 0,
+            status: 'processing',
+            progress: 10,
+            runToken: 0
+          };
+          items.push(item);
+          renderItemCard(item);
+          processItem(item);
+        });
+
+        updateBatchSummary();
+      }
+
+      async function processItem(item) {
+        const token = ++item.runToken;
+        item.status = 'processing';
+        item.progress = 15;
+        updateItemCard(item);
+
+        const settings = {
+          quality: Number(prefs.quality),
+          maxDimension: prefs.maxDimension,
+          format: prefs.format,
+          targetSizeKB: prefs.targetSizeKB
+        };
+
+        try {
+          const result = await runCompressionJob(item.file, settings, (prog) => {
+            if (item.runToken !== token) return;
+            item.progress = prog;
+            updateItemCard(item);
+          });
+
+          // Abaikan jika sudah ada proses baru yang menggantikan
+          if (item.runToken !== token) return;
+
+          if (item.compUrl) {
+            URL.revokeObjectURL(item.compUrl);
+          }
+
+          item.compBlob = result.blob;
+          item.compUrl = URL.createObjectURL(result.blob);
+          item.compSize = result.blob.size;
+          item.outputMime = result.outputMime;
+          item.width = result.width;
+          item.height = result.height;
+          item.status = 'done';
+          item.progress = 100;
+        } catch {
+          if (item.runToken !== token) return;
+          item.status = 'error';
+          showToast(I18N[prefs.lang].errCorrupt(item.name), 'error');
+        }
+
+        updateItemCard(item);
+        updateBatchSummary();
+      }
+
+      function triggerRecompressDebounced() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          items.forEach((item) => processItem(item));
+        }, 280);
+      }
+
+      function removeItem(id) {
+        const idx = items.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        const [removed] = items.splice(idx, 1);
+        if (removed.origUrl) URL.revokeObjectURL(removed.origUrl);
+        if (removed.compUrl) URL.revokeObjectURL(removed.compUrl);
+
+        const card = document.getElementById(`card-${id}`);
+        if (card) card.remove();
+        updateBatchSummary();
+      }
+
+      function clearAllItems() {
+        items.forEach((item) => {
+          if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+          if (item.compUrl) URL.revokeObjectURL(item.compUrl);
+        });
+        items = [];
+        els.imageList.innerHTML = '';
+        updateBatchSummary();
+        showToast(I18N[prefs.lang].toastCleared, 'info');
+      }
+
+      function downloadSingleItem(item) {
+        if (!item.compUrl) return;
+        const a = document.createElement('a');
+        a.href = item.compUrl;
+        a.download = buildOutputFilename(item.name, item.outputMime);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      async function downloadAllAsZip() {
+        const dict = I18N[prefs.lang];
+        const readyItems = items.filter((i) => i.status === 'done' && i.compBlob);
+        if (!readyItems.length || typeof JSZip === 'undefined') return;
+
+        els.downloadAllBtn.disabled = true;
+        try {
+          const zip = new JSZip();
+          const usedNames = new Set();
+
+          readyItems.forEach((item) => {
+            let filename = buildOutputFilename(item.name, item.outputMime);
+            let counter = 1;
+            while (usedNames.has(filename)) {
+              const parts = filename.split('.');
+              const ext = parts.pop();
+              filename = `${parts.join('.')}-${counter++}.${ext}`;
+            }
+            usedNames.add(filename);
+            zip.file(filename, item.compBlob);
+          });
+
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          const zipUrl = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = zipUrl;
+          a.download = `compressed-images-${Date.now()}.zip`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(zipUrl), 2000);
+          showToast(dict.toastZipReady, 'success');
+        } catch {
+          showToast(dict.toastZipError, 'error');
+        } finally {
+          els.downloadAllBtn.disabled = false;
+        }
+      }
+
+      // ==========================================
+      // 8. RENDERING UI KARTU & RINGKASAN
+      // ==========================================
+      function updateBatchSummary() {
+        const dict = I18N[prefs.lang];
+        if (items.length === 0) {
+          els.batchActionsSection.classList.add('hidden');
+          return;
+        }
+        els.batchActionsSection.classList.remove('hidden');
+        els.fileCountText.textContent = dict.filesCount(items.length);
+
+        const doneItems = items.filter((i) => i.status === 'done');
+        const totalOrig = doneItems.reduce((acc, i) => acc + i.origSize, 0);
+        const totalComp = doneItems.reduce((acc, i) => acc + i.compSize, 0);
+
+        if (doneItems.length > 0 && totalOrig > 0) {
+          const diffPct = Math.round(((totalOrig - totalComp) / totalOrig) * 100);
+          const pctLabel = diffPct >= 0 ? `${dict.saved} ${diffPct}%` : `${dict.larger} ${Math.abs(diffPct)}%`;
+          els.totalSavingsText.textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalComp)} (${pctLabel})`;
+        } else {
+          els.totalSavingsText.textContent = dict.processing;
+        }
+
+        els.downloadAllBtn.disabled = doneItems.length === 0;
+      }
+
+      function renderAllItems() {
+        els.imageList.innerHTML = '';
+        items.forEach((item) => renderItemCard(item));
+      }
+
+      function renderItemCard(item) {
+        const card = document.createElement('article');
+        card.id = `card-${item.id}`;
+        card.className = 'cyber-panel p-4 transition-all';
+        els.imageList.appendChild(card);
+        updateItemCard(item);
+      }
+
+      function updateItemCard(item) {
+        const card = document.getElementById(`card-${item.id}`);
+        if (!card) return;
+        const dict = I18N[prefs.lang];
+
+        let statsHtml = '';
+        if (item.status === 'processing') {
+          statsHtml = `<span class="text-xs font-medium text-neon font-mono">${dict.processing}</span>`;
+        } else if (item.status === 'error') {
+          statsHtml = `<span class="text-xs font-medium text-accent2 font-mono">${dict.errCorrupt(item.name)}</span>`;
+        } else {
+          const diffPct = Math.round(((item.origSize - item.compSize) / item.origSize) * 100);
+          const isSaved = diffPct >= 0;
+          const badgeColor = isSaved
+            ? 'bg-[#00ff9d]/15 text-[#00ff9d] border border-[#00ff9d]/40'
+            : 'bg-[#fcee0a]/15 text-[#fcee0a] border border-[#fcee0a]/40';
+          const badgeText = isSaved ? `${dict.saved} ${diffPct}%` : `+${Math.abs(diffPct)}%`;
+
+          statsHtml = `
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span class="text-[#8b9bb4] font-mono">${formatBytes(item.origSize)}</span>
+              <span class="text-neon">→</span>
+              <span class="font-bold text-[#e6f7ff] font-mono">${formatBytes(item.compSize)}</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">${badgeText}</span>
+              <span class="text-xs text-[#8b9bb4] hidden sm:inline font-mono">• ${item.width}×${item.height}px (${getExtensionFromMime(item.outputMime).toUpperCase()})</span>
+            </div>
+          `;
+        }
+
+        const progressHtml = item.status === 'processing'
+          ? `<div class="w-full h-1.5 bg-[#12162e] border border-neon-soft overflow-hidden mt-2">
+               <div class="h-full bg-neon shadow-neon transition-all duration-200" style="width: ${item.progress}%"></div>
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <!-- Thumbnail -->
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <div class="w-16 h-16 checkerboard border border-neon-soft overflow-hidden shrink-0 flex items-center justify-center">
+                <img src="${item.compUrl || item.origUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-semibold text-sm sm:text-base truncate font-mono" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h3>
+                <div class="mt-1">${statsHtml}</div>
+                ${progressHtml}
+              </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex items-center justify-end gap-2 shrink-0">
+              <button type="button" data-action="compare" ${item.status !== 'done' ? 'disabled' : ''}
+                class="cyber-btn-ghost min-h-[44px] px-3.5 disabled:opacity-40 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-neon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <span>${dict.compareBtn}</span>
+              </button>
+
+              <button type="button" data-action="download" ${item.status !== 'done' ? 'disabled' : ''}
+                class="cyber-btn-primary min-h-[44px] px-3.5 disabled:opacity-40 flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>${dict.downloadBtn}</span>
+              </button>
+
+              <button type="button" data-action="remove" aria-label="${dict.removeBtn} ${escapeHtml(item.name)}"
+                class="cyber-btn-danger min-h-[44px] min-w-[44px] flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('[data-action="compare"]').addEventListener('click', () => openCompareModal(item));
+        card.querySelector('[data-action="download"]').addEventListener('click', () => downloadSingleItem(item));
+        card.querySelector('[data-action="remove"]').addEventListener('click', () => removeItem(item.id));
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ==========================================
+      // 9. MODAL PERBANDINGAN BEFORE / AFTER
+      // ==========================================
+      let sliderPercent = 50;
+      let isDraggingSlider = false;
+
+      function openCompareModal(item) {
+        if (item.status !== 'done') return;
+        const dict = I18N[prefs.lang];
+        const diffPct = Math.round(((item.origSize - item.compSize) / item.origSize) * 100);
+        const pctText = diffPct >= 0 ? `${dict.saved} ${diffPct}%` : `+${Math.abs(diffPct)}%`;
+
+        els.compareModalTitle.textContent = item.name;
+        els.compareModalStats.textContent = `${formatBytes(item.origSize)} → ${formatBytes(item.compSize)} (${pctText}) • ${item.width}×${item.height}px`;
+
+        els.compareBeforeImg.src = item.origUrl;
+        els.compareAfterImg.src = item.compUrl;
+        els.compareModal.classList.remove('hidden');
+
+        // Sinkronkan lebar gambar Before agar identik dengan ukuran render gambar After
+        const syncImageWidth = () => {
+          const rect = els.compareAfterImg.getBoundingClientRect();
+          if (rect.width > 0) {
+            els.compareBeforeImg.style.width = `${rect.width}px`;
+            els.compareBeforeImg.style.height = `${rect.height}px`;
+          }
+        };
+
+        els.compareAfterImg.onload = syncImageWidth;
+        requestAnimationFrame(syncImageWidth);
+        setCompareSlider(50);
+        els.compareHandle.focus();
+      }
+
+      function closeCompareModal() {
+        els.compareModal.classList.add('hidden');
+        els.compareBeforeImg.src = '';
+        els.compareAfterImg.src = '';
+      }
+
+      function setCompareSlider(pct) {
+        sliderPercent = Math.max(0, Math.min(100, pct));
+        els.compareBeforeOverlay.style.width = `${sliderPercent}%`;
+        els.compareHandle.style.left = `${sliderPercent}%`;
+        els.compareHandle.setAttribute('aria-valuenow', Math.round(sliderPercent));
+      }
+
+      function updateSliderFromPointer(clientX) {
+        const rect = els.compareStage.getBoundingClientRect();
+        if (!rect.width) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        setCompareSlider(pct);
+      }
+
+      // ==========================================
+      // 10. EVENT LISTENERS
+      // ==========================================
+      function bindEvents() {
+        // Tema & Bahasa
+        els.themeToggle.addEventListener('click', cycleAccent);
+
+        els.langToggle.addEventListener('click', () => {
+          prefs.lang = prefs.lang === 'id' ? 'en' : 'id';
+          savePrefs();
+          applyLanguage();
+        });
+
+        // Dropzone & Input File
+        els.dropzone.addEventListener('click', () => els.fileInput.click());
+        els.dropzone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            els.fileInput.click();
+          }
+        });
+
+        els.fileInput.addEventListener('change', (e) => {
+          handleIncomingFiles(e.target.files);
+          els.fileInput.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+          els.dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            els.dropzone.classList.add('!border-neon', 'bg-neon-soft');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach((evt) => {
+          els.dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            els.dropzone.classList.remove('!border-neon', 'bg-neon-soft');
+          });
+        });
+
+        els.dropzone.addEventListener('drop', (e) => {
+          if (e.dataTransfer?.files) {
+            handleIncomingFiles(e.dataTransfer.files);
+          }
+        });
+
+        // Paste dari Clipboard (Ctrl+V)
+        window.addEventListener('paste', (e) => {
+          const clipItems = e.clipboardData?.items;
+          if (!clipItems) return;
+          const pastedFiles = [];
+          for (const item of clipItems) {
+            if (item.kind === 'file' && item.type.startsWith('image/')) {
+              const file = item.getAsFile();
+              if (file) pastedFiles.push(file);
+            }
+          }
+          if (pastedFiles.length > 0) {
+            handleIncomingFiles(pastedFiles);
+            showToast(I18N[prefs.lang].toastPasted(pastedFiles.length), 'info');
+          }
+        });
+
+        // Pengaturan Kompresi (dengan Debounce otomatis)
+        els.qualitySlider.addEventListener('input', (e) => {
+          prefs.quality = Number(e.target.value);
+          els.qualityValue.textContent = `${prefs.quality}%`;
+          savePrefs();
+          triggerRecompressDebounced();
+        });
+
+        els.maxDimensionInput.addEventListener('input', (e) => {
+          prefs.maxDimension = e.target.value.trim();
+          savePrefs();
+          triggerRecompressDebounced();
+        });
+
+        els.formatSelect.addEventListener('change', (e) => {
+          prefs.format = e.target.value;
+          savePrefs();
+          triggerRecompressDebounced();
+        });
+
+        els.targetSizeInput.addEventListener('input', (e) => {
+          prefs.targetSizeKB = e.target.value.trim();
+          savePrefs();
+          triggerRecompressDebounced();
+        });
+
+        els.resetSettingsBtn.addEventListener('click', () => {
+          prefs.quality = defaultPrefs.quality;
+          prefs.maxDimension = defaultPrefs.maxDimension;
+          prefs.format = defaultPrefs.format;
+          prefs.targetSizeKB = defaultPrefs.targetSizeKB;
+          savePrefs();
+          syncControlsWithPrefs();
+          triggerRecompressDebounced();
+          showToast(I18N[prefs.lang].toastReset, 'info');
+        });
+
+        // Batch Actions
+        els.clearAllBtn.addEventListener('click', clearAllItems);
+        els.downloadAllBtn.addEventListener('click', downloadAllAsZip);
+
+        // Modal Perbandingan Events
+        els.closeModalBtn.addEventListener('click', closeCompareModal);
+        els.compareModal.addEventListener('click', (e) => {
+          if (e.target === els.compareModal) closeCompareModal();
+        });
+
+        els.compareStage.addEventListener('pointerdown', (e) => {
+          isDraggingSlider = true;
+          els.compareStage.setPointerCapture(e.pointerId);
+          updateSliderFromPointer(e.clientX);
+        });
+
+        els.compareStage.addEventListener('pointermove', (e) => {
+          if (!isDraggingSlider) return;
+          updateSliderFromPointer(e.clientX);
+        });
+
+        els.compareStage.addEventListener('pointerup', () => {
+          isDraggingSlider = false;
+        });
+
+        els.compareHandle.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            setCompareSlider(sliderPercent - 3);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            setCompareSlider(sliderPercent + 3);
+          }
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !els.compareModal.classList.contains('hidden')) {
+            closeCompareModal();
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          if (!els.compareModal.classList.contains('hidden')) {
+            const rect = els.compareAfterImg.getBoundingClientRect();
+            if (rect.width > 0) {
+              els.compareBeforeImg.style.width = `${rect.width}px`;
+              els.compareBeforeImg.style.height = `${rect.height}px`;
+            }
+          }
+        });
+
+        // Bersihkan memori saat tab ditutup
+        window.addEventListener('beforeunload', () => {
+          items.forEach((item) => {
+            if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+            if (item.compUrl) URL.revokeObjectURL(item.compUrl);
+          });
+          if (workerUrl) URL.revokeObjectURL(workerUrl);
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
