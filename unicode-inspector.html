@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Unicode Inspector — CyberKit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #04050d;
+    --card: #0a0d1f;
+    --text: #eaf6ff;
+    --muted: #8b96c5;
+    --border: #232a55;
+    --accent: #00f0ff;
+    --accent-soft: rgba(0,240,255,0.12);
+    --cyan: #00f0ff;
+    --magenta: #ff2d95;
+    --yellow: #faff00;
+    --warn-bg: rgba(250,255,0,0.08);
+    --warn-bd: #faff00;
+    --warn-tx: #faff00;
+    --inv-bg: rgba(255,45,149,0.14);
+    --inv-bd: #ff2d95;
+    --inv-tx: #ff8ac2;
+  }
+  :root { color-scheme: dark; }
+  body.dark {
+    --bg: #04050d; --card: #0a0d1f; --text: #eaf6ff; --muted: #8b96c5; --border: #232a55;
+    --accent: #00f0ff; --accent-soft: rgba(0,240,255,0.12);
+    --warn-bg: rgba(250,255,0,0.08); --warn-bd: #faff00; --warn-tx: #faff00;
+    --inv-bg: rgba(255,45,149,0.14); --inv-bd: #ff2d95; --inv-tx: #ff8ac2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .toolbar {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px;
+  }
+  .badge-u {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0;
+    border-radius: 6px; background: var(--accent); color: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 0; }
+  .search-wrap svg {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--muted); pointer-events: none;
+  }
+  input[type="search"] {
+    width: 100%; height: 28px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 6px; padding: 0 8px 0 28px; font-family: ui-monospace, monospace; font-size: 12px;
+  }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 6px; height: 28px; padding: 0 8px; font-size: 11px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-shrink: 0;
+  }
+  button:hover { border-color: var(--accent); }
+  button.icon-btn { width: 28px; padding: 0; }
+  button.danger { background: #e11d48; color: #fff; border-color: #e11d48; }
+  button svg { width: 14px; height: 14px; }
+  textarea {
+    width: 100%; border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 9px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px; resize: vertical; min-height: 62px;
+  }
+  textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .stats {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+  }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+  }
+  .stat.alert { background: var(--warn-bg); border-color: var(--warn-bd); }
+  .stat-l { font-size: 10px; color: var(--muted); }
+  .stat-v { font-family: ui-monospace, monospace; font-weight: 700; font-size: 14px; }
+  .stat.alert .stat-v { color: var(--warn-tx); }
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; align-items: start; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px;
+  }
+  .clusters {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 5px;
+    max-height: 440px; overflow-y: auto;
+  }
+  .cell {
+    position: relative; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 6px; height: auto; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .cell.active { border-color: var(--accent); background: var(--accent-soft); }
+  .cell.warn { border-color: var(--warn-bd); background: var(--warn-bg); }
+  .cell-idx { font-size: 9px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .cell-ch {
+    height: 24px; display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-family: ui-monospace, monospace;
+  }
+  .inv-tag {
+    font-size: 9px; padding: 1px 4px; border-radius: 4px;
+    background: var(--inv-bg); color: var(--inv-tx); border: 1px dashed var(--inv-bd);
+  }
+  .cell-hex { font-size: 9px; color: var(--muted); font-family: ui-monospace, monospace; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 999px; background: var(--warn-bd); }
+  .detail-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-weight: 600; font-size: 12px;
+  }
+  .detail-list { display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto; }
+  .cp-card { border: 1px solid var(--border); background: var(--bg); border-radius: 7px; padding: 8px; }
+  .cp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 5px; }
+  .cp-hex { font-family: ui-monospace, monospace; font-weight: 700; color: var(--accent); font-size: 12px; }
+  .cp-name { font-size: 11px; font-weight: 600; }
+  .flag-box {
+    margin: 5px 0; padding: 5px 7px; border-radius: 5px; font-size: 11px;
+    background: var(--warn-bg); color: var(--warn-tx); border: 1px solid var(--warn-bd);
+  }
+  .kv {
+    display: grid; grid-template-columns: 96px 1fr auto; gap: 4px 6px; align-items: center;
+    padding: 3px 0; border-top: 1px solid var(--border); font-size: 11px;
+  }
+  .kv:first-of-type { border-top: none; }
+  .kv-k { color: var(--muted); }
+  .kv-v { font-family: ui-monospace, monospace; word-break: break-all; }
+  .mini-btn { width: 22px; height: 22px; padding: 0; border-radius: 4px; }
+  .mini-btn svg { width: 12px; height: 12px; }
+  .zwj-pill {
+    font-size: 10px; padding: 1px 6px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700;
+  }
+
+  /* ===== CyberKit overrides — same UI/UX as index ===== */
+  body {
+    font-family: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+    font-weight: 500; letter-spacing: 0.02em; padding: 16px;
+    background-color: var(--bg);
+    background-image: linear-gradient(rgba(0,240,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .wrap { gap: 12px; }
+  .cyber-head { border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem; font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); text-decoration: none; border: 1px solid var(--border); padding: 8px 12px; clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px); background: var(--card); }
+  .back-link:hover { border-color: var(--cyan); box-shadow: 0 0 16px rgba(0,240,255,0.3); }
+  .cyber-title { font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: 0.08em; line-height: 1; }
+  .cyber-title .cursor { color: var(--cyan); text-shadow: 0 0 18px rgba(0,240,255,.65); }
+  .cyber-sub { font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.22em; color: var(--muted); }
+  .toolbar, .panel, .stat, .cell, .cp-card, textarea, button, input[type="search"] { border-radius: 0 !important; }
+  .toolbar, .panel, .stat, .cell, .cp-card { clip-path: polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px); }
+  .toolbar { border: 1px solid var(--border); background: var(--card); box-shadow: 0 0 0 1px rgba(0,240,255,0.08), 0 18px 40px -18px rgba(0,240,255,0.25); padding: 8px; }
+  .badge-u { border-radius: 0; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); background: var(--magenta); color: #fff; font-family: 'Orbitron', sans-serif; }
+  button { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); background: var(--card); }
+  button:hover { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,240,255,0.3); }
+  button.danger { background: var(--magenta); border-color: var(--magenta); color: #fff; box-shadow: 0 0 18px rgba(255,45,149,0.45); }
+  button.danger:hover { background: #ff5cab; }
+  #btnNfc, #btnNfkc { border-color: var(--cyan); color: var(--cyan); }
+  #btnCopyAll { border-color: var(--magenta); color: #ff8ac2; }
+  textarea { background: #04050d; border: 1px solid var(--border); color: var(--text); }
+  textarea:focus, input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,240,255,0.25); }
+  input[type="search"] { background: #04050d; border: 1px solid var(--border); }
+  .panel { background: var(--card); border: 1px solid var(--border); box-shadow: 0 0 0 1px rgba(0,240,255,0.08), 0 18px 40px -18px rgba(0,240,255,0.25); }
+  .panel::before { content: ""; display: block; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--magenta)); margin: -10px -10px 10px; }
+  .stat { background: var(--card); border: 1px solid var(--border); }
+  .stat-l { font-family: ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; }
+  .stat-v { color: var(--cyan); }
+  .cell { background: #04050d; border: 1px solid var(--border); }
+  .cell.active { border-color: var(--cyan); background: rgba(0,240,255,0.12); box-shadow: 0 0 14px rgba(0,240,255,0.3); }
+  .cell.warn { border-color: var(--yellow); background: var(--warn-bg); }
+  .cp-card { background: #04050d; border: 1px solid var(--border); }
+  .cp-hex { color: var(--cyan); font-family: 'Orbitron', sans-serif; letter-spacing: 0.06em; }
+  .cp-name { font-family: 'Orbitron', sans-serif; letter-spacing: 0.04em; }
+  .flag-box { border-radius: 0; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+  .inv-tag { border-radius: 0; background: var(--inv-bg); color: var(--inv-tx); border: 1px dashed var(--inv-bd); }
+  .zwj-pill { border-radius: 0; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); background: var(--accent-soft); color: var(--cyan); }
+  .dot { background: var(--yellow); box-shadow: 0 0 8px rgba(250,255,0,0.8); }
+  ::selection { background: var(--magenta); color: #fff; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="cyber-head">
+    <a class="back-link" href="index.html">← Kembali ke CyberKit</a>
+    <div class="cyber-title">UNICODE INSPECTOR<span class="cursor">_</span></div>
+    <div class="cyber-sub">DEVELOPER // BEDAH KARAKTER — U+XXXX · UTF-8 · HOMOGLYPH · INVISIBLE &amp; BIDI</div>
+  </div>
+
+  <div class="toolbar">
+    <span class="badge-u" title="Unicode Inspector">U+</span>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="searchInput" aria-label="Cari karakter" placeholder="U+XXXX, nama, blok, homoglyph, bidi..." />
+    </div>
+    <button type="button" class="icon-btn danger" id="btnStrip" title="Strip invisible & bidi" aria-label="Strip invisible dan bidi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+    </button>
+    <button type="button" id="btnNfc" title="Normalisasi NFC">NFC</button>
+    <button type="button" id="btnNfkc" title="Normalisasi NFKC">NFKC</button>
+    <button type="button" class="icon-btn" id="btnCopyAll" title="Salin teks" aria-label="Salin teks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+    </button>
+    <button type="button" class="icon-btn" id="btnTheme" title="Mode gelap/terang" aria-label="Ganti tema">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </div>
+
+  <textarea id="txtInput" rows="2" aria-label="Input teks" placeholder="Tempel teks di sini...">Halo 👨‍👩‍👧‍👦! pаypal.com · RLO &#x202E;gpj.exe&#x202C; · ZWSP&#x200B;</textarea>
+
+  <div class="stats" id="statsRow"></div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="clusters" id="clusterGrid"></div>
+    </div>
+    <div class="panel">
+      <div class="detail-head" id="detailHeader">Detail</div>
+      <div class="detail-list" id="detailList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>';
+const MOON_PATH = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+const SUN_PATH = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+
+const INVISIBLE = {
+  0x0000: ['NULL', 'Null character'],
+  0x0009: ['TAB', 'Horizontal tab'],
+  0x000a: ['LF', 'Line feed'],
+  0x000d: ['CR', 'Carriage return'],
+  0x0020: ['SPACE', 'ASCII space'],
+  0x00a0: ['NBSP', 'No-break space'],
+  0x00ad: ['SOFT HYPHEN', 'Soft hyphen'],
+  0x034f: ['CGJ', 'Combining grapheme joiner'],
+  0x061c: ['ALM', 'Arabic letter mark'],
+  0x115f: ['HANGUL CHOSEONG FILLER', 'Invisible Hangul filler'],
+  0x1160: ['HANGUL JUNGSEONG FILLER', 'Invisible Hangul filler'],
+  0x180e: ['MVS', 'Mongolian vowel separator'],
+  0x2000: ['EN QUAD', 'Space'],
+  0x2001: ['EM QUAD', 'Space'],
+  0x2002: ['EN SPACE', 'Space'],
+  0x2003: ['EM SPACE', 'Space'],
+  0x2004: ['THREE-PER-EM SPACE', 'Space'],
+  0x2005: ['FOUR-PER-EM SPACE', 'Space'],
+  0x2006: ['SIX-PER-EM SPACE', 'Space'],
+  0x2007: ['FIGURE SPACE', 'Space'],
+  0x2008: ['PUNCTUATION SPACE', 'Space'],
+  0x2009: ['THIN SPACE', 'Space'],
+  0x200a: ['HAIR SPACE', 'Space'],
+  0x200b: ['ZERO WIDTH SPACE', 'Zero width space (ZWSP)'],
+  0x200c: ['ZERO WIDTH NON-JOINER', 'Zero width non-joiner (ZWNJ)'],
+  0x200d: ['ZERO WIDTH JOINER', 'Zero width joiner (ZWJ)'],
+  0x2028: ['LINE SEPARATOR', 'Unicode line separator'],
+  0x2029: ['PARAGRAPH SEPARATOR', 'Unicode paragraph separator'],
+  0x202f: ['NNBSP', 'Narrow no-break space'],
+  0x205f: ['MMSP', 'Medium mathematical space'],
+  0x2060: ['WORD JOINER', 'Word joiner'],
+  0x2800: ['BRAILLE BLANK', 'Braille pattern blank'],
+  0x3000: ['IDEOGRAPHIC SPACE', 'CJK fullwidth space'],
+  0x3164: ['HANGUL FILLER', 'Hangul filler'],
+  0xfeff: ['BOM / ZWNBSP', 'Byte order mark / zero width no-break space'],
+  0xffa0: ['HALFWIDTH HANGUL FILLER', 'Halfwidth Hangul filler']
+};
+
+const BIDI = {
+  0x200e: ['LRM', 'Left-to-right mark'],
+  0x200f: ['RLM', 'Right-to-left mark'],
+  0x202a: ['LRE', 'Left-to-right embedding'],
+  0x202b: ['RLE', 'Right-to-left embedding'],
+  0x202c: ['PDF', 'Pop directional formatting'],
+  0x202d: ['LRO', 'Left-to-right override'],
+  0x202e: ['RLO', 'Right-to-left override (arah teks terbalik)'],
+  0x2066: ['LRI', 'Left-to-right isolate'],
+  0x2067: ['RLI', 'Right-to-left isolate'],
+  0x2068: ['FSI', 'First strong isolate'],
+  0x2069: ['PDI', 'Pop directional isolate']
+};
+
+const HOMOGLYPHS = {
+  0x0430: ['CYRILLIC SMALL LETTER A', "mirip 'a' (U+0061)"],
+  0x0410: ['CYRILLIC CAPITAL LETTER A', "mirip 'A' (U+0041)"],
+  0x0435: ['CYRILLIC SMALL LETTER IE', "mirip 'e' (U+0065)"],
+  0x0415: ['CYRILLIC CAPITAL LETTER IE', "mirip 'E' (U+0045)"],
+  0x0456: ['CYRILLIC SMALL LETTER I', "mirip 'i' (U+0069)"],
+  0x0406: ['CYRILLIC CAPITAL LETTER I', "mirip 'I' (U+0049)"],
+  0x043e: ['CYRILLIC SMALL LETTER O', "mirip 'o' (U+006F)"],
+  0x041e: ['CYRILLIC CAPITAL LETTER O', "mirip 'O' (U+004F)"],
+  0x0440: ['CYRILLIC SMALL LETTER ER', "mirip 'p' (U+0070)"],
+  0x0420: ['CYRILLIC CAPITAL LETTER ER', "mirip 'P' (U+0050)"],
+  0x0441: ['CYRILLIC SMALL LETTER ES', "mirip 'c' (U+0063)"],
+  0x0421: ['CYRILLIC CAPITAL LETTER ES', "mirip 'C' (U+0043)"],
+  0x0443: ['CYRILLIC SMALL LETTER U', "mirip 'y' (U+0079)"],
+  0x0445: ['CYRILLIC SMALL LETTER HA', "mirip 'x' (U+0078)"],
+  0x0455: ['CYRILLIC SMALL LETTER DZE', "mirip 's' (U+0073)"],
+  0x0391: ['GREEK CAPITAL ALPHA', "mirip 'A' (U+0041)"],
+  0x03bf: ['GREEK SMALL OMICRON', "mirip 'o' (U+006F)"],
+  0x03c1: ['GREEK SMALL RHO', "mirip 'p' (U+0070)"],
+  0x2013: ['EN DASH', "mirip '-' (U+002D)"],
+  0x2212: ['MINUS SIGN', "mirip '-' (U+002D)"]
+};
+
+const BLOCKS = [
+  [0x0000, 0x007f, 'Basic Latin'],
+  [0x0080, 0x00ff, 'Latin-1 Supplement'],
+  [0x0100, 0x017f, 'Latin Extended-A'],
+  [0x0300, 0x036f, 'Combining Diacritical Marks'],
+  [0x0370, 0x03ff, 'Greek and Coptic'],
+  [0x0400, 0x04ff, 'Cyrillic'],
+  [0x2000, 0x206f, 'General Punctuation'],
+  [0x2600, 0x26ff, 'Miscellaneous Symbols'],
+  [0x2700, 0x27bf, 'Dingbats'],
+  [0xfe00, 0xfe0f, 'Variation Selectors'],
+  [0xff00, 0xffef, 'Halfwidth & Fullwidth Forms'],
+  [0x1f300, 0x1f5ff, 'Misc Symbols & Pictographs'],
+  [0x1f600, 0x1f64f, 'Emoticons'],
+  [0x1f680, 0x1f6ff, 'Transport & Map'],
+  [0x1f900, 0x1f9ff, 'Supplemental Symbols']
+];
+
+const CATS = [
+  [/^\p{Lu}$/u, 'Lu', 'Uppercase Letter'],
+  [/^\p{Ll}$/u, 'Ll', 'Lowercase Letter'],
+  [/^\p{Lt}$/u, 'Lt', 'Titlecase Letter'],
+  [/^\p{Lm}$/u, 'Lm', 'Modifier Letter'],
+  [/^\p{Lo}$/u, 'Lo', 'Other Letter'],
+  [/^\p{Mn}$/u, 'Mn', 'Nonspacing Mark'],
+  [/^\p{Mc}$/u, 'Mc', 'Spacing Mark'],
+  [/^\p{Nd}$/u, 'Nd', 'Decimal Number'],
+  [/^\p{No}$/u, 'No', 'Other Number'],
+  [/^\p{Pd}$/u, 'Pd', 'Dash Punctuation'],
+  [/^\p{Ps}$/u, 'Ps', 'Open Punctuation'],
+  [/^\p{Pe}$/u, 'Pe', 'Close Punctuation'],
+  [/^\p{Po}$/u, 'Po', 'Other Punctuation'],
+  [/^\p{Sm}$/u, 'Sm', 'Math Symbol'],
+  [/^\p{Sc}$/u, 'Sc', 'Currency Symbol'],
+  [/^\p{So}$/u, 'So', 'Other Symbol / Emoji'],
+  [/^\p{Zs}$/u, 'Zs', 'Space Separator'],
+  [/^\p{Cc}$/u, 'Cc', 'Control Character'],
+  [/^\p{Cf}$/u, 'Cf', 'Format Character']
+];
+
+const encoder = new TextEncoder();
+const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+function getBlock(cp) {
+  for (const [a, b, name] of BLOCKS) if (cp >= a && cp <= b) return name;
+  return cp > 0xffff ? 'Supplementary Plane' : 'Other Unicode Block';
+}
+
+function getCat(ch) {
+  for (const [rx, code, name] of CATS) if (rx.test(ch)) return { code, name };
+  return { code: 'Cn', name: 'Unassigned / Other' };
+}
+
+function getName(ch, cp, catName) {
+  if (INVISIBLE[cp]) return INVISIBLE[cp][0];
+  if (BIDI[cp]) return BIDI[cp][0];
+  if (HOMOGLYPHS[cp]) return HOMOGLYPHS[cp][0];
+  if (cp >= 0xfe00 && cp <= 0xfe0f) return 'VARIATION SELECTOR-' + (cp - 0xfe00 + 1);
+  if (cp >= 0x1f1e6 && cp <= 0x1f1ff) return 'REGIONAL INDICATOR ' + String.fromCharCode(65 + cp - 0x1f1e6);
+  if (cp >= 0x0021 && cp <= 0x007e) return 'ASCII ' + ch;
+  return catName.toUpperCase() + ' (' + getBlock(cp) + ')';
+}
+
+function inspectCp(ch) {
+  const cp = ch.codePointAt(0);
+  const hex = 'U+' + cp.toString(16).toUpperCase().padStart(4, '0');
+  const cat = getCat(ch);
+  const block = getBlock(cp);
+  const name = getName(ch, cp, cat.name);
+  const utf8 = Array.from(encoder.encode(ch)).map((b) => b.toString(16).toUpperCase().padStart(2, '0'));
+  const utf16 = [];
+  for (let i = 0; i < ch.length; i++) utf16.push(ch.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0'));
+
+  const hexU = cp.toString(16).toUpperCase();
+  const hexL = cp.toString(16).toLowerCase();
+  const htmlHex = '&#x' + hexU + ';';
+  const htmlDec = '&#' + cp + ';';
+  const jsEsc = cp <= 0xffff ? '\u' + hexU.padStart(4, '0') : '\u{' + hexU + '}';
+  const cssEsc = '\' + hexU.padStart(6, '0');
+  const pyEsc = cp <= 0xffff ? '\u' + hexL.padStart(4, '0') : '\U' + hexL.padStart(8, '0');
+
+  const flags = [];
+  if (cp === 0x200d) flags.push(['zwj', 'ZWJ: menggabungkan karakter/emoji']);
+  else if (cp >= 0xfe00 && cp <= 0xfe0f) flags.push(['vs', 'Variation Selector: mengubah gaya tampilan']);
+  else if (INVISIBLE[cp] && ![0x20, 0x09, 0x0a, 0x0d].includes(cp)) flags.push(['inv', 'Tak terlihat: ' + INVISIBLE[cp][1]]);
+  else if (cat.code === 'Cf' || cat.code === 'Cc') flags.push(['inv', 'Format/Control: ' + cat.name]);
+
+  if (BIDI[cp]) flags.push(['bidi', 'Bidi (' + BIDI[cp][0] + '): ' + BIDI[cp][1]]);
+  if (HOMOGLYPHS[cp]) flags.push(['homo', 'Homoglyph: ' + HOMOGLYPHS[cp][1]]);
+
+  return { ch, cp, hex, name, cat, block, utf8, utf16, isSurrogate: ch.length === 2, htmlHex, htmlDec, jsEsc, cssEsc, pyEsc, flags };
+}
+
+function analyze(text) {
+  const segs = Array.from(segmenter.segment(text));
+  let cpTotal = 0, utf8Total = 0, utf16Total = 0, invCount = 0, homoCount = 0, bidiCount = 0;
+
+  const clusters = segs.map((s, idx) => {
+    const cps = Array.from(s.segment).map(inspectCp);
+    const isZwj = cps.some((c) => c.cp === 0x200d) && cps.length > 1;
+    let warn = false;
+    for (const c of cps) {
+      cpTotal++;
+      utf8Total += c.utf8.length;
+      utf16Total += c.utf16.length;
+      for (const [t] of c.flags) {
+        if (t === 'inv') { invCount++; warn = true; }
+        if (t === 'homo') { homoCount++; warn = true; }
+        if (t === 'bidi') { bidiCount++; warn = true; }
+      }
+    }
+    return { idx, seg: s.segment, cps, isZwj, warn };
+  });
+
+  return { clusters, stats: { graphemes: clusters.length, cpTotal, utf8Total, utf16Total, invCount, homoCount, bidiCount } };
+}
+
+function stripText(text) {
+  const chars = Array.from(text);
+  const out = [];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i], cp = ch.codePointAt(0);
+    if ([0x20, 0x09, 0x0a, 0x0d].includes(cp)) { out.push(ch); continue; }
+    if (cp === 0x200d) {
+      const prev = chars[i - 1], next = chars[i + 1];
+      if (prev && next && (/\p{Extended_Pictographic}/u.test(prev) || /\p{Extended_Pictographic}/u.test(next))) {
+        out.push(ch); continue;
+      }
+    }
+    if (BIDI[cp] || INVISIBLE[cp] || /^\p{Cf}$/u.test(ch)) continue;
+    out.push(ch);
+  }
+  return out.join('');
+}
+
+let selectedIdx = 0;
+const txtInput = document.getElementById('txtInput');
+const searchInput = document.getElementById('searchInput');
+const statsRow = document.getElementById('statsRow');
+const clusterGrid = document.getElementById('clusterGrid');
+const detailHeader = document.getElementById('detailHeader');
+const detailList = document.getElementById('detailList');
+
+function copyVal(val, btn) {
+  navigator.clipboard?.writeText(val);
+  btn.innerHTML = CHECK_SVG;
+  setTimeout(() => { btn.innerHTML = COPY_SVG; }, 900);
+}
+
+function render() {
+  const data = analyze(txtInput.value);
+  const st = data.stats;
+
+  const cards = [
+    ['Grapheme', st.graphemes, false],
+    ['Code Points', st.cpTotal, false],
+    ['UTF-8', st.utf8Total, false],
+    ['UTF-16', st.utf16Total, false],
+    ['Invisible', st.invCount, st.invCount > 0],
+    ['Homoglyph', st.homoCount, st.homoCount > 0],
+    ['Bidi', st.bidiCount, st.bidiCount > 0]
+  ];
+  statsRow.innerHTML = cards.map(([l, v, al]) =>
+    '<div class="stat ' + (al ? 'alert' : '') + '"><div class="stat-l">' + l + '</div><div class="stat-v">' + v + '</div></div>'
+  ).join('');
+
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = !q ? data.clusters : data.clusters.filter((cl) =>
+    cl.seg.toLowerCase().includes(q) ||
+    cl.cps.some((c) =>
+      c.hex.toLowerCase().includes(q) ||
+      c.name.toLowerCase().includes(q) ||
+      c.block.toLowerCase().includes(q) ||
+      c.cat.code.toLowerCase() === q ||
+      c.flags.some((f) => f[1].toLowerCase().includes(q))
+    )
+  );
+
+  if (!filtered.length) {
+    clusterGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:12px;padding:10px;">Kosong.</div>';
+    detailList.innerHTML = '';
+    return;
+  }
+
+  let active = data.clusters[selectedIdx];
+  if (!active || !filtered.some((f) => f.idx === active.idx)) {
+    active = filtered[0];
+    selectedIdx = active.idx;
+  }
+
+  clusterGrid.innerHTML = '';
+  for (const cl of filtered) {
+    const first = cl.cps[0];
+    const hidden = first && first.flags.some((f) => f[0] === 'inv' || f[0] === 'bidi');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cell' + (cl.idx === active.idx ? ' active' : '') + (cl.warn ? ' warn' : '');
+    btn.innerHTML =
+      (cl.warn ? '<span class="dot"></span>' : '') +
+      '<span class="cell-idx">#' + cl.idx + '</span>' +
+      '<div class="cell-ch">' + (hidden ? '<span class="inv-tag">' + first.hex + '</span>' : cl.seg) + '</div>' +
+      '<span class="cell-hex">' + (cl.cps.length > 1 ? cl.cps.length + ' CP' : first.hex) + '</span>';
+    btn.onclick = () => { selectedIdx = cl.idx; render(); };
+    clusterGrid.appendChild(btn);
+  }
+
+  detailHeader.innerHTML =
+    '<span>#' + active.idx + ' · "' + active.seg.replace(/</g, '&lt;') + '"</span>' +
+    (active.isZwj ? '<span class="zwj-pill">ZWJ</span>' : '');
+
+  detailList.innerHTML = '';
+  for (const c of active.cps) {
+    const card = document.createElement('div');
+    card.className = 'cp-card';
+
+    const top = document.createElement('div');
+    top.className = 'cp-top';
+    top.innerHTML = '<div><div class="cp-hex">' + c.hex + ' (' + c.cp + ')</div><div class="cp-name">' + c.name.replace(/</g, '&lt;') + '</div></div>';
+    const copyCharBtn = document.createElement('button');
+    copyCharBtn.type = 'button';
+    copyCharBtn.className = 'mini-btn';
+    copyCharBtn.title = 'Salin karakter';
+    copyCharBtn.innerHTML = COPY_SVG;
+    copyCharBtn.onclick = () => copyVal(c.ch, copyCharBtn);
+    top.appendChild(copyCharBtn);
+    card.appendChild(top);
+
+    for (const [, msg] of c.flags) {
+      const fb = document.createElement('div');
+      fb.className = 'flag-box';
+      fb.textContent = msg;
+      card.appendChild(fb);
+    }
+
+    const rows = [
+      ['Kategori', c.cat.code + ' · ' + c.cat.name],
+      ['Blok', c.block],
+      ['UTF-8', c.utf8.join(' ')],
+      [c.isSurrogate ? 'UTF-16 Pair' : 'UTF-16', c.utf16.join(' ')],
+      ['HTML', c.htmlHex + ' / ' + c.htmlDec],
+      ['JS', c.jsEsc],
+      ['CSS', c.cssEsc],
+      ['Python', c.pyEsc]
+    ];
+
+    for (const [k, v] of rows) {
+      const r = document.createElement('div');
+      r.className = 'kv';
+      r.innerHTML = '<span class="kv-k">' + k + '</span><span class="kv-v">' + String(v).replace(/</g, '&lt;') + '</span>';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mini-btn';
+      b.title = 'Salin ' + k;
+      b.innerHTML = COPY_SVG;
+      b.onclick = () => copyVal(String(v), b);
+      r.appendChild(b);
+      card.appendChild(r);
+    }
+
+    detailList.appendChild(card);
+  }
+}
+
+function syncThemeIcon() {
+  document.getElementById('themeIcon').innerHTML = document.body.classList.contains('dark') ? SUN_PATH : MOON_PATH;
+}
+
+document.getElementById('btnStrip').onclick = () => { txtInput.value = stripText(txtInput.value); selectedIdx = 0; render(); };
+document.getElementById('btnNfc').onclick = () => { txtInput.value = txtInput.value.normalize('NFC'); selectedIdx = 0; render(); };
+document.getElementById('btnNfkc').onclick = () => { txtInput.value = txtInput.value.normalize('NFKC'); selectedIdx = 0; render(); };
+document.getElementById('btnCopyAll').onclick = function() { copyVal(txtInput.value, this); };
+document.getElementById('btnTheme').onclick = () => { document.body.classList.toggle('dark'); syncThemeIcon(); };
+txtInput.oninput = () => { selectedIdx = 0; render(); };
+searchInput.oninput = render;
+
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.body.classList.add('dark');
+}
+syncThemeIcon();
+render();
+</script>
+</body>
+</html>
