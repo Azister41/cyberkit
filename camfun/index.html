@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- CAMFUN_BUILD v2.1-FIXED - file baru, bukan stub Vite -->
 <title>CamFun — Cyberpunk Photo Booth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -109,7 +110,7 @@ kbd{border:1px solid rgba(255,255,255,.25);padding:2px 6px;font-family:'JetBrain
   <div style="line-height:1"><div class="font-display" style="font-weight:900;letter-spacing:.12em">CAMFUN <span style="color:var(--yellow)">//</span> UTILITY</div><div class="font-mono2" style="font-size:11px;color:var(--muted);letter-spacing:.15em">CYBERPUNK PHOTO BOOTH — v2.0</div></div>
   <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
     <span class="badge" style="display:none" id="sysBadge"><span class="blink" style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#00ff9d;vertical-align:middle"></span> SYSTEM ONLINE</span>
-    <a class="back clip-btn" href="../index.html">← KEMBALI KE HUB</a>
+    <a class="back clip-btn" href="../index.html">CYBERKIT</a>
   </div>
 </div></header>
 
@@ -121,7 +122,7 @@ kbd{border:1px solid rgba(255,255,255,.25);padding:2px 6px;font-family:'JetBrain
       <p>Kamera seru rasa cyberpunk. Aktifkan kamera, pilih filter neon, pasang frame & stiker, jepret — langsung download. Semua diproses di browser, foto tidak di-upload ke server.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <span class="badge clip-tag">📷 WEBCAM READY</span>
+      <span class="badge clip-tag">WEBCAM READY</span>
       <span class="badge clip-tag" style="border-color:var(--magenta);color:var(--magenta)">HOT • BARU DI UTILITY</span>
     </div>
   </div>
@@ -151,7 +152,7 @@ kbd{border:1px solid rgba(255,255,255,.25);padding:2px 6px;font-family:'JetBrain
 
       <div class="controls">
         <button class="btn btn-primary clip-btn" id="btnStart">▶ AKTIFKAN KAMERA</button>
-        <button class="btn btn-magenta clip-btn" id="btnShot" disabled>📸 AMBIL FOTO</button>
+        <button class="btn btn-magenta clip-btn" id="btnShot" disabled>AMBIL FOTO</button>
         <button class="btn clip-btn" id="btnStop" disabled>■ MATIKAN</button>
         <label class="btn clip-btn" style="cursor:pointer">⬆ UPLOAD FOTO<input type="file" id="fileInput" accept="image/*" hidden></label>
       </div>
@@ -180,9 +181,9 @@ kbd{border:1px solid rgba(255,255,255,.25);padding:2px 6px;font-family:'JetBrain
         </div>
         <label class="lbl">Stiker</label>
         <div class="row">
-          <button class="toggle" data-sticker="glasses">🕶 KACAMATA</button>
-          <button class="toggle" data-sticker="crown">👑 MAHKOTA</button>
-          <button class="toggle" data-sticker="text">✦ TEKS CYBER</button>
+          <button class="toggle" data-sticker="glasses">KACAMATA</button>
+          <button class="toggle" data-sticker="crown">MAHKOTA</button>
+          <button class="toggle" data-sticker="text">TEKS CYBER</button>
         </div>
         <label class="lbl">Teks di foto</label>
         <input type="text" id="customText" value="CYBER • 2077" maxlength="28" placeholder="Tulis teks untuk stiker...">
@@ -199,8 +200,8 @@ kbd{border:1px solid rgba(255,255,255,.25);padding:2px 6px;font-family:'JetBrain
         <div class="gallery" id="gallery"></div>
         <p class="note" id="galEmpty" style="margin:10px 0 0">Belum ada foto. Jepret dulu, hasilmu muncul di sini dan bisa di-download satu-satu.</p>
         <div class="controls" style="margin-top:12px">
-          <button class="btn btn-cyan clip-btn" id="btnDownloadAll" disabled>⬇ DOWNLOAD SEMUA</button>
-          <button class="btn clip-btn" id="btnClear" disabled>🗑 HAPUS SEMUA</button>
+          <button class="btn btn-cyan clip-btn" id="btnDownloadAll" disabled>DOWNLOAD SEMUA</button>
+          <button class="btn clip-btn" id="btnClear" disabled>HAPUS SEMUA</button>
         </div>
       </section>
     </aside>
