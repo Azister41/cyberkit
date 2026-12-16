@@ -3,23 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#04050d">
 <title>CSP Builder · Cyber Security Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-tool="csp">
 <div class="app">
-  <nav class="side" id="side" aria-label="Daftar tool"></nav>
-  <div>
-    <header>
-      <h1><a href="index.html" class="home">Cyber Security Toolkit</a></h1>
-      <span class="local">Diproses lokal di browser Anda</span>
-      <button id="theme" type="button">Ganti tema</button>
-    </header>
-    <nav class="tabs" id="tabs" aria-label="Navigasi tool"></nav>
-    <main id="main" tabindex="-1"></main>
-    <footer>Tool ini untuk edukasi dan pengecekan awal. Bukan pengganti audit keamanan profesional. Tidak ada data yang dikirim, disimpan, atau dicatat.</footer>
+  <header>
+  <div class="hbar">
+    <a class="brand" href="index.html" aria-label="Cyber Security Toolkit">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg></span>
+      <span><span class="bname">CYBER<b>KIT</b></span><span class="bsub">SECURITY // TOOLKIT</span></span>
+    </a>
+    <span class="sp"></span>
+    <span class="online"><i></i> DIPROSES LOKAL</span>
+    <a class="back" href="../index.html">← ALL TOOLS</a>
+    <button id="theme" type="button">Ganti tema</button>
+  </div>
+</header>
+  <div class="wrap">
+    <aside class="sidecol">
+      <nav class="side" id="side" aria-label="Daftar tool"><p>MAIN MENU</p><a class="home" href="index.html">Home</a><p class="gap">SECURITY TOOLS</p></nav>
+      <div class="promo"><b>NO INSTALL.<br>NO SIGN-UP.</b><span>Semua tool jalan langsung di browser.</span></div>
+    </aside>
+    <div class="col">
+      <nav class="tabs" id="tabs" aria-label="Navigasi tool"></nav>
+      <main id="main" tabindex="-1"></main>
+      <footer>
+        <span>CYBERKIT // CYBER SECURITY TOOLKIT</span><span>7 TOOLS • GRATIS • TANPA INSTALL</span>
+        <p>Tool ini untuk edukasi dan pengecekan awal. Bukan pengganti audit keamanan profesional. Tidak ada data yang dikirim, disimpan, atau dicatat.</p>
+      </footer>
+    </div>
   </div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
