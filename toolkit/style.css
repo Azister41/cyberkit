@@ -185,3 +185,33 @@ th{width:34%;color:var(--mute);font:600 12px/1.4 var(--f-mono);letter-spacing:.0
 .tcard:hover .ob{box-shadow:0 0 16px rgba(255,45,149,.6)}
 footer{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font:500 11px/1.4 var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
 footer p{width:100%;text-transform:none;letter-spacing:0;font-size:12px;margin:8px 0 0;color:var(--mute)}
+
+/* Perbaikan layout hub: penuh lebar, kartu bersebelahan lalu turun ke bawah */
+.app{display:block;width:100%;min-height:100vh}
+.app>div{width:100%;min-width:0}
+header,main,footer{width:100%}
+main{padding:14px 14px 20px}
+.big{font-size:clamp(30px,9vw,64px);white-space:nowrap}
+.hero{padding:20px 16px}
+.hero .lead{font-size:15px}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.tcard{padding:14px 12px 12px;min-height:0}
+.ic{width:36px;height:36px;font-size:16px;margin-bottom:6px}
+.ttl{font-size:15px;line-height:1.15}
+.dsc{font-size:13px;line-height:1.3}
+@media (min-width:900px){
+  main{padding:26px 34px}
+  .tgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .tcard{padding:18px 18px 16px}
+  .ttl{font-size:19px}
+  .dsc{font-size:15px}
+}
+/* Tombol OPEN TOOL: gaya neon seperti di index utama */
+.ob,.hero-btn{
+  background:#0a0d1f;color:var(--cyan);border:0;padding:12px 8px;margin-top:auto;
+  font:800 12px/1 var(--f-mono);letter-spacing:.12em;text-shadow:0 0 8px rgba(0,240,255,.8);
+  box-shadow:inset 0 0 0 1px var(--cyan),0 0 12px rgba(0,240,255,.35);
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+}
+.tcard:hover .ob{color:var(--mag);text-shadow:0 0 8px rgba(255,45,149,.8);box-shadow:inset 0 0 0 1px var(--mag),0 0 16px rgba(255,45,149,.6)}
+.hero-btn{display:inline-block;padding:12px 18px}
