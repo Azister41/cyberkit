@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>CSR / X.509 · Cyber Security Toolkit</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tool="cert">
+<div class="app">
+  <nav class="side" id="side" aria-label="Daftar tool"></nav>
+  <div>
+    <header>
+      <h1><a href="index.html" class="home">Cyber Security Toolkit</a></h1>
+      <span class="local">Diproses lokal di browser Anda</span>
+      <button id="theme" type="button">Ganti tema</button>
+    </header>
+    <nav class="tabs" id="tabs" aria-label="Navigasi tool"></nav>
+    <main id="main" tabindex="-1"></main>
+    <footer>Tool ini untuk edukasi dan pengecekan awal. Bukan pengganti audit keamanan profesional. Tidak ada data yang dikirim, disimpan, atau dicatat.</footer>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="common.js"></script>
+<script src="tool-cert.js"></script>
+</body>
+</html>
