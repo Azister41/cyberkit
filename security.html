@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ipwho.is; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0a12">
+<title>Security — CyberKit</title>
+<style>
+:root{--bg:#0a0a12;--panel:#0e0f1c;--cyan:#00f0ff;--mag:#ff2bd6;--yel:#fcee0a;--grn:#39ff14;--red:#ff2a4d;--ink:#d8f7ff;--mute:#8d9bbd;--line:rgba(0,240,255,.35);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);background-color:var(--bg);font-family:"Rajdhani",system-ui,sans-serif;font-size:15px;line-height:1.5;background-image:linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px);background-size:32px 32px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+
+/* Boot */
+.boot{position:fixed;inset:0;z-index:100;background:#05050a;display:flex;align-items:center;justify-content:center;padding:20px;cursor:pointer}
+.boot.gone{display:none}
+.boot pre{width:min(560px,100%);min-height:180px;margin:0;color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,.6);white-space:pre-wrap;font-size:14px}
+.cur::after{content:"_";color:var(--cyan);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Header & glitch */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(10,10,18,.94);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px;letter-spacing:.12em;color:var(--cyan);white-space:nowrap;animation:glitch 5s infinite steps(1)}
+.brand b{color:var(--mag)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;color:var(--cyan);text-decoration:none;border:1px solid var(--line);font-family:"Orbitron",sans-serif;font-size:12px;letter-spacing:.1em;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.back:hover{background:var(--cyan);color:#0a0a12}
+.sys{margin-left:auto;font-size:12px;color:var(--grn);white-space:nowrap}
+@keyframes glitch{0%,89%,100%{text-shadow:0 0 10px rgba(0,240,255,.6)}90%{text-shadow:-3px 0 var(--mag),3px 0 var(--cyan)}92%{text-shadow:2px 0 var(--mag),-2px 0 var(--cyan)}94%{text-shadow:0 0 10px rgba(0,240,255,.6)}}
+
+/* Navigasi: scroll horizontal di HP, sidebar di desktop */
+.shell{display:block}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid rgba(0,240,255,.15);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;display:block;min-height:44px;line-height:24px;padding:9px 12px;color:var(--mute);text-decoration:none;border:1px solid rgba(255,255,255,.15);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.nav a:hover{color:var(--cyan);border-color:var(--cyan)}
+.nav a[aria-current=page]{color:#0a0a12;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px rgba(0,240,255,.6)}
+main{padding:16px 14px 24px;min-width:0}
+@media(min-width:900px){
+ .shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 52px)}
+ .nav{flex-direction:column;border-bottom:0;border-right:1px solid rgba(0,240,255,.15);overflow:visible;padding:18px 12px;position:sticky;top:52px;height:calc(100vh - 52px)}
+ .nav a{min-height:48px}
+ main{padding:26px 34px}
+}
+
+/* Views */
+.view{display:none}
+.view.on{display:block}
+
+/* Panel & teks */
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);padding:18px;margin:0 0 18px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:0 0 22px rgba(0,240,255,.08)}
+h2{margin:0 0 6px;font-size:22px;color:var(--cyan);text-transform:uppercase;letter-spacing:.08em;text-shadow:0 0 12px rgba(0,240,255,.5)}
+h3{margin:18px 0 8px;font-size:15px;color:var(--mag);text-transform:uppercase;letter-spacing:.06em}
+.lead{color:var(--mute);margin:0 0 14px}
+.mute{color:var(--mute)}
+.foot{color:var(--mute);font-size:12px;border-top:1px solid rgba(0,240,255,.2);padding-top:10px;margin-top:18px}
+.warn{border:1px solid var(--red);color:#ffb3c0;background:rgba(255,42,77,.08);padding:10px 12px;margin:0 0 14px;box-shadow:0 0 14px rgba(255,42,77,.25)}
+.sev-ok{color:var(--grn)}
+.sev-mid{color:#ff9f1c}
+.sev-bad{color:var(--red);text-shadow:0 0 8px rgba(255,42,77,.6)}
+.st-open{color:var(--yel)}
+.st-filt{color:var(--cyan)}
+.gauge{font-size:40px;font-weight:700;margin-top:12px}
+
+/* Form */
+label{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 4px}
+input,select{width:100%;min-height:44px;padding:10px;font:inherit;color:var(--ink);background:#06060c;border:1px solid rgba(0,240,255,.4)}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,.35)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.row>*{flex:1 1 180px}
+.row>button{flex:0 0 auto}
+
+/* Tombol */
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;cursor:pointer;color:var(--cyan);background:transparent;border:1px solid var(--cyan);text-transform:uppercase;letter-spacing:.06em;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:box-shadow .15s,background .15s,transform .05s}
+button:hover{background:rgba(0,240,255,.1);box-shadow:0 0 16px rgba(0,240,255,.6)}
+button:active{transform:translateY(1px)}
+button.hot{color:#0a0a12;background:var(--mag);border-color:var(--mag)}
+button.hot:hover{background:var(--mag);box-shadow:0 0 16px rgba(255,43,214,.7)}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Terminal, progress, tabel, daftar */
+.term{background:#050508;border:1px solid rgba(57,255,20,.35);padding:12px;min-height:120px;max-height:300px;overflow:auto;color:var(--grn);white-space:pre-wrap;word-break:break-word;font-size:13px;margin:14px 0}
+.bar{height:12px;border:1px solid var(--cyan);margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mag));box-shadow:0 0 10px var(--cyan);transition:width .1s linear}
+.wrapx{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid rgba(0,240,255,.2);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--cyan);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0;overflow-wrap:anywhere}
+dl.kv{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:6px 12px;margin:8px 0}
+dl.kv dt{color:var(--mute);overflow-wrap:anywhere}
+dl.kv dd{margin:0;overflow-wrap:anywhere}
+.map{font-size:11px;line-height:1.15;color:var(--cyan);white-space:pre;overflow-x:auto;border:1px solid rgba(0,240,255,.25);padding:8px;margin:10px 0;background:#050508}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:90vw;z-index:60;padding:10px 16px;background:#0a0a12;border:1px solid var(--grn);color:var(--grn);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.toast.err{border-color:var(--red);color:var(--red)}
+
+/* Reduced motion: matikan glitch, scanline, kursor, transisi */
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ body::before{display:none}
+}
+h2,h3{font-family:"Orbitron",sans-serif;letter-spacing:.06em}
+.term,pre,code,input,select,button{font-family:"JetBrains Mono",ui-monospace,monospace}
+.footbar{padding:14px;text-align:center;color:var(--mute);font-size:12px;letter-spacing:.08em;border-top:1px solid rgba(0,240,255,.15)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+</head>
+<body>
+<div class="boot" id="boot" role="status" aria-live="polite" title="Klik untuk lewati"><pre id="bootTxt"></pre></div>
+
+<header class="top">
+ <div class="brand">CYBERKIT<b>//</b>SECURITY</div><a class="back" href="index.html">CYBERKIT</a>
+ <div class="sys">SYS ONLINE</div>
+</header>
+
+<div class="shell">
+ <nav class="nav" aria-label="Daftar tool">
+  <a href="#port">PORT SCAN</a>
+  <a href="#myip">MY INFO</a>
+  <a href="#url">URL CHECK</a>
+  <a href="#ipcheck">IP CHECK</a>
+ </nav>
+
+ <main id="main" tabindex="-1">
+
+  <!-- TOOL 1: PORT SCANNER (SIMULASI) -->
+  <section class="view" id="v-port" aria-labelledby="t-port">
+   <div class="panel">
+    <h2 id="t-port">Port Scanner</h2>
+    <p class="lead">Simulasi pemindaian port. Hasil dibuat dari seed deterministik berdasarkan target.</p>
+    <div class="warn"><b>MODE SIMULASI</b> - tidak melakukan scan jaringan nyata. Hanya untuk edukasi.</div>
+    <div class="row">
+     <div><label for="pTarget">Target (hanya label)</label><input id="pTarget" value="contoh.lab" maxlength="120" autocomplete="off"></div>
+     <div><label for="pPreset">Preset</label>
+      <select id="pPreset">
+       <option value="top">Common Top 20</option>
+       <option value="web">Web</option>
+       <option value="db">Database</option>
+       <option value="rem">Remote Access</option>
+       <option value="custom">Custom</option>
+      </select>
+     </div>
+    </div>
+    <div class="row" id="customRow" hidden>
+     <div><label for="pCustom">Custom (contoh: 1-1024 atau 22,80,443)</label><input id="pCustom" value="1-100" maxlength="60" autocomplete="off"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+     <button type="button" class="hot" id="pRun">Mulai simulasi</button>
+     <button type="button" id="pCsv">Ekspor CSV</button>
+     <button type="button" id="pTxt">Ekspor TXT</button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="pBar"></i></div>
+    <div class="term" id="pLog" aria-live="off">Siap. Tekan "Mulai simulasi".</div>
+    <div class="wrapx">
+     <table>
+      <thead><tr><th>Port</th><th>Status</th><th>Layanan</th><th>Risiko</th><th>Saran</th></tr></thead>
+      <tbody id="pBody"></tbody>
+     </table>
+    </div>
+   </div>
+   <div class="panel">
+    <h3>Arti status port</h3>
+    <dl class="kv">
+     <dt>open</dt><dd>layanan menerima koneksi</dd>
+     <dt>closed</dt><dd>port menolak koneksi, tidak ada layanan aktif di sana</dd>
+     <dt>filtered</dt><dd>firewall atau filter menghalangi, jadi tidak jelas apakah ada layanan</dd>
+    </dl>
+   </div>
+  </section>
+
+  <!-- TOOL 2: INFO SAYA -->
+  <section class="view" id="v-myip" aria-labelledby="t-myip">
+   <div class="panel">
+    <h2 id="t-myip">Info Saya</h2>
+    <p class="lead">Informasi yang bisa dilihat situs web dari browser Anda.</p>
+    <div class="row">
+     <button type="button" class="hot" id="mRefresh">Segarkan</button>
+     <button type="button" id="mCopy">Salin semua info</button>
+    </div>
+    <div class="gauge" id="mScore">--</div>
+    <p class="lead" id="mScoreTxt"></p>
+    <h3>Jaringan (layanan pihak ketiga)</h3>
+    <p class="mute">Data ini diambil dari layanan pihak ketiga (ipwho.is).</p>
+    <dl class="kv" id="mNet"></dl>
+    <h3>Browser & perangkat</h3>
+    <dl class="kv" id="mDev"></dl>
+    <h3>Cara melindungi diri</h3>
+    <ul id="mTips"></ul>
+   </div>
+  </section>
+
+  <!-- TOOL 3: URL CHECKER -->
+  <section class="view" id="v-url" aria-labelledby="t-url">
+   <div class="panel">
+    <h2 id="t-url">URL Checker</h2>
+    <p class="lead">Analisis heuristik lokal. URL tidak dibuka dan tidak di-fetch.</p>
+    <label for="uIn">URL</label>
+    <input id="uIn" placeholder="https://contoh.com/..." maxlength="2000" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin-top:12px">
+     <button type="button" class="hot" id="uRun">Periksa</button>
+     <button type="button" id="uEx">Contoh phishing</button>
+     <button type="button" id="uCopy">Salin versi defang</button>
+    </div>
+    <div class="gauge" id="uScore">--</div>
+    <p class="lead" id="uLevel"></p>
+    <label>URL aman (defang)</label>
+    <div class="term" id="uDef" style="min-height:0;color:var(--cyan)"></div>
+    <h3>Temuan</h3>
+    <ul id="uFind"></ul>
+    <p class="foot">Ini heuristik, bukan pengganti Google Safe Browsing atau VirusTotal. "Aman" bukan jaminan mutlak.</p>
+   </div>
+  </section>
+
+  <!-- TOOL 4: IP CHECKER -->
+  <section class="view" id="v-ipcheck" aria-labelledby="t-ipc">
+   <div class="panel">
+    <h2 id="t-ipc">IP Checker</h2>
+    <p class="lead">Validasi dan klasifikasi tanpa jaringan. Geolokasi hanya untuk IP publik.</p>
+    <div class="row">
+     <div><label for="iIn">IPv4 atau IPv6</label><input id="iIn" maxlength="45" autocomplete="off" spellcheck="false" placeholder="8.8.8.8"></div>
+     <div style="flex:0 0 120px"><label for="iCidr">CIDR (IPv4)</label><input id="iCidr" type="number" min="0" max="32" value="24"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+     <button type="button" class="hot" id="iRun">Analisis</button>
+     <button type="button" id="iMe">Cek IP saya</button>
+     <button type="button" id="iEx">Contoh data</button>
+    </div>
+    <div id="iErr" class="warn" hidden style="margin-top:12px"></div>
+    <h3>Informasi IP</h3>
+    <dl class="kv" id="iInfo"></dl>
+    <h3>Subnet (IPv4)</h3>
+    <dl class="kv" id="iSub"></dl>
+    <h3>Lokasi & jaringan</h3>
+    <dl class="kv" id="iGeo"></dl>
+    <div class="map" id="iMap" aria-label="Peta teks perkiraan lokasi"></div>
+    <p class="mute" id="iSrc"></p>
+   </div>
+  </section>
+
+ </main>
+</div>
+<footer class="footbar">CYBERKIT // SECURITY — 4 tool lokal, tanpa server. Data tidak dikirim ke mana pun kecuali Info Saya (ipwho.is).</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ===== Utilitas bersama ===== */
+const $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Membuat elemen tanpa innerHTML: teks selalu lewat textContent
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  for (const c of kids) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast on' + (err ? ' err' : '');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, 2200);
+}
+async function copyText(txt) {
+  if (!txt) return toast('Tidak ada yang disalin', true);
+  try { await navigator.clipboard.writeText(txt); toast('Disalin'); }
+  catch { toast('Gagal menyalin. Salin manual.', true); }
+}
+// Efek mengetik: teks muncul bertahap (dimatikan bila reduced motion)
+function typeInto(node, text, speed = 14) {
+  return new Promise(res => {
+    if (RM) { node.textContent = text; return res(); }
+    node.textContent = '';
+    let i = 0;
+    const id = setInterval(() => {
+      i += 3;
+      node.textContent = text.slice(0, i);
+      if (i >= text.length) { clearInterval(id); res(); }
+    }, speed);
+  });
+}
+function download(name, text, type) {
+  const u = URL.createObjectURL(new Blob([text], { type }));
+  const a = el('a', { href: u, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+function kv(dl, rows) {
+  dl.replaceChildren(...rows.flatMap(([k, v]) => [
+    el('dt', {}, k),
+    el('dd', {}, v === undefined || v === null || v === '' ? '—' : String(v))
+  ]));
+}
+function riskCls(lvl) {
+  return { KRITIS: 'sev-bad', TINGGI: 'sev-bad', SEDANG: 'sev-mid', RENDAH: 'sev-ok' }[lvl] || 'mute';
+}
+// Pengambilan data IP publik: satu-satunya jaringan yang dipakai (ipwho.is)
+async function geo(ip) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch('https://ipwho.is/' + (ip ? encodeURIComponent(ip) : ''), {
+      signal: ctl.signal, referrerPolicy: 'no-referrer', credentials: 'omit', cache: 'no-store'
+    });
+    if (r.status === 429) throw new Error('Batas permintaan layanan tercapai. Coba beberapa menit lagi.');
+    if (!r.ok) throw new Error('Layanan IP tidak merespons (HTTP ' + r.status + ').');
+    const j = await r.json();
+    if (j.success === false) throw new Error(j.message || 'Data IP tidak tersedia.');
+    return j;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Layanan IP terlalu lama merespons.');
+    throw e;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/* ===== Router & boot ===== */
+const VIEWS = ['port', 'myip', 'url', 'ipcheck'];
+function route() {
+  const h = (location.hash || '#port').slice(1);
+  const v = VIEWS.includes(h) ? h : 'port';
+  for (const id of VIEWS) $('#v-' + id).classList.toggle('on', id === v);
+  document.querySelectorAll('.nav a').forEach(a => {
+    if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  if (v === 'myip' && !myLoaded) loadMy();
+  $('#main').focus({ preventScroll: true });
+}
+const BOOT = ['CYBER//RECON v1.0', 'INITIALIZING...', '[ OK ] modul lokal siap', '[ OK ] mode simulasi aktif', '[ OK ] tidak ada data dikirim', 'SYSTEM READY'];
+async function boot() {
+  const b = $('#boot'), pre = $('#bootTxt');
+  const hide = () => b.classList.add('gone');
+  b.addEventListener('click', hide);
+  if (RM) return hide();
+  let out = '';
+  for (const line of BOOT) {
+    if (b.classList.contains('gone')) return;
+    out += line + '\n';
+    pre.textContent = out;
+    await sleep(160);
+  }
+  pre.classList.add('cur');
+  await sleep(300);
+  hide();
+}
+
+/* ===== TOOL 1: PORT SCANNER (SIMULASI) ===== */
+const SVC = { 21: 'FTP', 22: 'SSH', 23: 'Telnet', 25: 'SMTP', 53: 'DNS', 80: 'HTTP', 110: 'POP3', 111: 'RPC', 135: 'MS-RPC', 139: 'NetBIOS', 143: 'IMAP', 443: 'HTTPS', 445: 'SMB', 993: 'IMAPS', 995: 'POP3S', 1433: 'MSSQL', 1521: 'Oracle', 1723: 'PPTP', 3000: 'Dev server', 3306: 'MySQL', 3389: 'RDP', 5432: 'PostgreSQL', 5900: 'VNC', 6379: 'Redis', 8000: 'HTTP-alt', 8080: 'HTTP-alt', 8443: 'HTTPS-alt', 27017: 'MongoDB' };
+const RISK = {
+  23: ['KRITIS', 'Telnet mengirim data tanpa enkripsi. Ganti dengan SSH.'],
+  21: ['TINGGI', 'FTP mengirim kredensial tanpa enkripsi. Pakai SFTP atau FTPS.'],
+  445: ['TINGGI', 'SMB sering jadi target worm. Batasi hanya untuk jaringan internal.'],
+  3389: ['TINGGI', 'RDP sebaiknya hanya lewat VPN dengan MFA.'],
+  5900: ['TINGGI', 'VNC sering lemah autentikasinya. Tutup atau pakai tunnel.'],
+  6379: ['TINGGI', 'Redis jangan terbuka ke internet. Pasang auth dan batasi bind.'],
+  27017: ['TINGGI', 'MongoDB tanpa auth adalah kebocoran data yang umum. Batasi akses.'],
+  3306: ['TINGGI', 'Database jangan dibuka ke publik. Batasi IP dan pakai auth kuat.'],
+  5432: ['TINGGI', 'Database jangan dibuka ke publik. Batasi IP dan pakai auth kuat.'],
+  1433: ['TINGGI', 'Database jangan dibuka ke publik. Batasi IP dan pakai auth kuat.'],
+  1521: ['TINGGI', 'Database jangan dibuka ke publik. Batasi IP dan pakai auth kuat.'],
+  25: ['SEDANG', 'Pastikan relay SMTP tidak terbuka untuk umum.'],
+  53: ['SEDANG', 'Pastikan rekursi DNS dibatasi agar tidak dipakai untuk amplifikasi.'],
+  80: ['SEDANG', 'HTTP tanpa enkripsi. Arahkan ke HTTPS.'],
+  110: ['SEDANG', 'POP3 sebaiknya lewat TLS (995).'],
+  143: ['SEDANG', 'IMAP sebaiknya lewat TLS (993).'],
+  3000: ['SEDANG', 'Server dev sebaiknya tidak terbuka ke publik.'],
+  8000: ['SEDANG', 'Server alternatif sebaiknya tidak terbuka ke publik.'],
+  8080: ['SEDANG', 'Pastikan tidak ada panel admin yang terbuka.'],
+  443: ['RENDAH', 'Pastikan TLS modern dan header keamanan aktif.'],
+  8443: ['RENDAH', 'Pastikan TLS modern dan header keamanan aktif.'],
+  22: ['RENDAH', 'Pakai autentikasi kunci dan batasi login password bila memungkinkan.']
+};
+const PRESETS = {
+  top: [21, 22, 23, 25, 53, 80, 110, 111, 135, 139, 143, 443, 445, 993, 995, 1723, 3306, 3389, 5900, 8080],
+  web: [80, 443, 3000, 8000, 8080, 8443],
+  db: [1433, 1521, 3306, 5432, 6379, 27017],
+  rem: [22, 23, 3389, 5900]
+};
+function fnv(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry(a) {
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+// Hasil deterministik: target + port yang sama selalu memberi status yang sama
+function portState(target, port) {
+  const r = mulberry(fnv(target + ':' + port))();
+  if (r < 0.18) return 'open';
+  if (r < 0.32) return 'filtered';
+  return 'closed';
+}
+function parsePorts(s) {
+  const out = new Set();
+  for (const part of s.split(',').map(x => x.trim()).filter(Boolean)) {
+    const m = part.match(/^(\d{1,5})(?:-(\d{1,5}))?$/);
+    if (!m) return { err: 'Format salah: "' + part + '"' };
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    if (a < 1 || b > 65535 || a > b) return { err: 'Rentang port tidak valid: ' + part };
+    for (let p = a; p <= b; p++) {
+      out.add(p);
+      if (out.size > 1024) return { err: 'Maksimal 1024 port per simulasi.' };
+    }
+  }
+  if (!out.size) return { err: 'Isi port atau rentang port.' };
+  return { ports: [...out] };
+}
+let scanning = false, lastScan = null;
+async function runScan() {
+  if (scanning) return;
+  const target = $('#pTarget').value.trim() || 'target';
+  const key = $('#pPreset').value;
+  let ports;
+  if (key === 'custom') {
+    const r = parsePorts($('#pCustom').value);
+    if (r.err) return toast(r.err, true);
+    ports = r.ports;
+  } else {
+    ports = [...PRESETS[key]].sort((a, b) => a - b);
+  }
+  scanning = true;
+  $('#pRun').disabled = true;
+  const log = $('#pLog'), bar = $('#pBar');
+  const add = t => { log.textContent += t + '\n'; log.scrollTop = log.scrollHeight; };
+  log.textContent = '';
+  bar.style.width = '0%';
+  $('#pBody').replaceChildren();
+  const rows = [];
+  const delay = RM ? 0 : Math.max(2, Math.min(15, 4000 / ports.length));
+  try {
+    add('RECON-SIM 1.0 · mode simulasi · ' + new Date().toLocaleTimeString('id-ID'));
+    add('target: ' + target + ' · port diuji: ' + ports.length);
+    for (let i = 0; i < ports.length; i++) {
+      const p = ports[i], st = portState(target, p);
+      rows.push({ port: p, status: st });
+      add('scan ' + p + '/tcp ... ' + st);
+      bar.style.width = ((i + 1) / ports.length * 100).toFixed(1) + '%';
+      if (delay) await sleep(delay);
+    }
+    const c = { open: 0, filtered: 0, closed: 0 };
+    rows.forEach(r => c[r.status]++);
+    add('selesai: open ' + c.open + ', filtered ' + c.filtered + ', closed ' + c.closed);
+    lastScan = { target, rows };
+    renderScan(rows);
+  } finally {
+    scanning = false;
+    $('#pRun').disabled = false;
+  }
+}
+function renderScan(rows) {
+  const body = $('#pBody');
+  body.replaceChildren();
+  const shown = rows.filter(r => r.status !== 'closed');
+  if (!shown.length) {
+    body.append(el('tr', {}, el('td', { colspan: 5 }, 'Tidak ada port open atau filtered pada rentang ini.')));
+    return;
+  }
+  for (const r of shown) {
+    const isOpen = r.status === 'open';
+    const [lvl, adv] = isOpen
+      ? (RISK[r.port] || ['INFO', 'Tinjau apakah layanan ini memang perlu terbuka.'])
+      : ['INFO', 'Ada filter. Pastikan aturan firewall sesuai.'];
+    body.append(el('tr', {},
+      el('td', {}, String(r.port)),
+      el('td', { class: isOpen ? 'st-open' : 'st-filt' }, r.status),
+      el('td', {}, SVC[r.port] || '-'),
+      el('td', { class: riskCls(lvl) }, lvl),
+      el('td', {}, adv)
+    ));
+  }
+}
+function exportScan(kind) {
+  if (!lastScan) return toast('Jalankan simulasi dulu', true);
+  const shown = lastScan.rows.filter(r => r.status !== 'closed');
+  const svc = p => SVC[p] || '-';
+  if (kind === 'csv') {
+    const text = 'port,status,layanan\n' + shown.map(r => r.port + ',' + r.status + ',' + svc(r.port)).join('\n');
+    download('scan-simulasi.csv', text, 'text/csv');
+  } else {
+    const text = 'HASIL SIMULASI (BUKAN SCAN NYATA)\nTarget label: ' + lastScan.target + '\n\n' +
+      shown.map(r => String(r.port).padEnd(7) + r.status.padEnd(10) + svc(r.port)).join('\n');
+    download('scan-simulasi.txt', text, 'text/plain');
+  }
+}
+
+/* ===== TOOL 2: INFO SAYA ===== */
+let myLoaded = false, myRows = [];
+function parseUA(ua) {
+  let browser = 'Tidak dikenal', version = '-';
+  const rules = [[/Edg\/([\d.]+)/, 'Microsoft Edge'], [/OPR\/([\d.]+)/, 'Opera'], [/SamsungBrowser\/([\d.]+)/, 'Samsung Internet'], [/Firefox\/([\d.]+)/, 'Firefox'], [/Chrome\/([\d.]+)/, 'Chrome'], [/Version\/([\d.]+).*Safari/, 'Safari']];
+  for (const [re, name] of rules) {
+    const m = ua.match(re);
+    if (m) { browser = name; version = m[1]; break; }
+  }
+  let os = 'Tidak dikenal';
+  const win = ua.match(/Windows NT ([\d.]+)/), andr = ua.match(/Android ([\d.]+)/), ios = ua.match(/OS (\d+[_\d]*) like Mac/);
+  if (win) os = 'Windows ' + ({ '10.0': '10/11', '6.3': '8.1', '6.1': '7' }[win[1]] || win[1]);
+  else if (andr) os = 'Android ' + andr[1];
+  else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS/iPadOS ' + (ios ? ios[1].replace(/_/g, '.') : '');
+  else if (/Mac OS X/.test(ua)) os = 'macOS';
+  else if (/CrOS/.test(ua)) os = 'ChromeOS';
+  else if (/Linux/.test(ua)) os = 'Linux';
+  let type = 'Desktop/Laptop';
+  if (/Tablet|iPad/.test(ua)) type = 'Tablet';
+  else if (/Mobi|Android|iPhone/.test(ua)) type = 'Ponsel';
+  else if (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)) type = 'Tablet/Laptop (layar sentuh)';
+  return { browser, version, os, type };
+}
+function webglInfo() {
+  try {
+    const c = document.createElement('canvas');
+    const g = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!g) return null;
+    const ext = g.getExtension('WEBGL_debug_renderer_info');
+    return {
+      vendor: ext ? g.getParameter(ext.UNMASKED_VENDOR_WEBGL) : g.getParameter(g.VENDOR),
+      renderer: ext ? g.getParameter(ext.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)
+    };
+  } catch { return null; }
+}
+async function battery() {
+  if (!navigator.getBattery) return 'Tidak didukung';
+  try {
+    const b = await navigator.getBattery();
+    return Math.round(b.level * 100) + '%' + (b.charging ? ' (mengisi)' : '');
+  } catch { return 'Tidak tersedia'; }
+}
+async function loadMy() {
+  myLoaded = true;
+  const ua = navigator.userAgent, u = parseUA(ua), gl = webglInfo(), conn = navigator.connection;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const bat = await battery();
+  const devRows = [
+    ['Browser', u.browser + ' ' + u.version],
+    ['Sistem operasi', u.os],
+    ['Jenis perangkat', u.type],
+    ['Platform', navigator.platform || '-'],
+    ['User agent', ua],
+    ['Bahasa', (navigator.languages || [navigator.language]).join(', ')],
+    ['Zona waktu', tz],
+    ['Resolusi layar', screen.width + '×' + screen.height],
+    ['Rasio piksel', devicePixelRatio],
+    ['Ukuran viewport', innerWidth + '×' + innerHeight],
+    ['Kedalaman warna', screen.colorDepth + ' bit'],
+    ['CPU core (hardwareConcurrency)', navigator.hardwareConcurrency || 'Tidak tersedia'],
+    ['RAM perkiraan (deviceMemory)', navigator.deviceMemory ? navigator.deviceMemory + ' GB (dibulatkan)' : 'Tidak tersedia'],
+    ['Titik sentuh', navigator.maxTouchPoints],
+    ['Status online', navigator.onLine ? 'Online' : 'Offline'],
+    ['Tipe koneksi', conn ? (conn.effectiveType || '-') + ' (≈' + (conn.downlink || '?') + ' Mb/s)' : 'Tidak tersedia'],
+    ['Baterai', bat],
+    ['Do Not Track', navigator.doNotTrack === '1' ? 'Aktif' : 'Tidak aktif / tidak diketahui'],
+    ['Cookie diaktifkan', navigator.cookieEnabled ? 'Ya' : 'Tidak'],
+    ['WebGL vendor', gl ? gl.vendor : 'Tidak tersedia'],
+    ['WebGL renderer', gl ? gl.renderer : 'Tidak tersedia'],
+    ['WebRTC', typeof RTCPeerConnection !== 'undefined' ? 'Didukung' : 'Tidak didukung'],
+    ['Service Worker', 'serviceWorker' in navigator ? 'Didukung' : 'Tidak didukung']
+  ];
+  kv($('#mDev'), devRows);
+
+  // Skor fingerprint: makin banyak sinyal unik yang terlihat, makin tinggi skornya
+  const signals = [
+    [gl && gl.renderer, 20], [navigator.hardwareConcurrency, 8], [navigator.deviceMemory, 6],
+    [tz, 8], [screen.width, 12], [devicePixelRatio, 6],
+    [navigator.languages && navigator.languages.length, 8],
+    [u.browser !== 'Tidak dikenal' && u.os !== 'Tidak dikenal', 12],
+    [navigator.maxTouchPoints, 4], [conn, 6],
+    [bat !== 'Tidak didukung' && bat !== 'Tidak tersedia', 8],
+    [typeof RTCPeerConnection !== 'undefined', 6]
+  ];
+  const max = signals.reduce((s, [, w]) => s + w, 0);
+  const got = signals.reduce((s, [v, w]) => s + (v ? w : 0), 0);
+  const pct = Math.round(got / max * 100);
+  const lbl = pct < 35 ? 'Rendah' : pct < 65 ? 'Sedang' : 'Tinggi';
+  const sc = $('#mScore');
+  sc.textContent = pct + '%';
+  sc.className = 'gauge ' + (pct < 35 ? 'sev-ok' : pct < 65 ? 'sev-mid' : 'sev-bad');
+  typeInto($('#mScoreTxt'), 'Tingkat keunikan sinyal: ' + lbl + '. Kombinasi data ini bisa dipakai situs untuk mengenali perangkat (browser fingerprinting). Ini bukan kepastian identitas.', 8);
+
+  $('#mTips').replaceChildren(...[
+    'VPN menyembunyikan IP, tetapi tidak menghilangkan sinyal fingerprint browser.',
+    'Pakai browser yang fokus privasi, misalnya Firefox dengan proteksi pelacakan ketat atau Brave.',
+    'Blokir kebocoran WebRTC lewat pengaturan browser atau ekstensi, terutama saat memakai VPN.',
+    'Cabut izin lokasi, kamera, dan mikrofon untuk situs yang tidak perlu.',
+    'Mode penyamaran tidak menyembunyikan fingerprint. Ia hanya tidak menyimpan riwayat lokal.',
+    'Selalu perbarui browser dan sistem operasi.'
+  ].map(t => el('li', {}, t)));
+
+  $('#mNet').replaceChildren(el('dt', {}, 'Status'), el('dd', {}, 'Memuat dari layanan pihak ketiga...'));
+  let netRows;
+  try {
+    const j = await geo('');
+    netRows = [
+      ['IP publik', j.ip], ['Tipe IP', j.type], ['Negara', j.country], ['Kota', j.city],
+      ['ISP', j.connection && j.connection.isp], ['ASN', j.connection && j.connection.asn ? 'AS' + j.connection.asn : '-'],
+      ['Organisasi', j.connection && j.connection.org]
+    ];
+  } catch (e) {
+    netRows = [['Status', e.message]];
+  }
+  kv($('#mNet'), netRows);
+  myRows = [...netRows, ...devRows];
+}
+function copyMy() {
+  if (!myRows.length) return toast('Data belum siap', true);
+  copyText(myRows.map(([k, v]) => k + ': ' + v).join('\n'));
+}
+
+/* ===== TOOL 3: URL CHECKER (heuristik lokal, URL tidak dibuka) ===== */
+const BRANDS = ['paypal', 'google', 'apple', 'microsoft', 'facebook', 'instagram', 'netflix', 'amazon', 'bca', 'mandiri', 'bni', 'bri', 'shopee', 'tokopedia', 'gopay', 'dana', 'ovo', 'linkaja', 'tiktok', 'whatsapp', 'binance', 'steam'];
+const RISKY_TLD = ['zip', 'mov', 'xyz', 'top', 'tk', 'ml', 'ga', 'cf', 'gq', 'icu', 'click', 'country', 'work', 'link', 'buzz', 'rest'];
+const SHORTENERS = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly', 'rebrand.ly', 'cutt.ly'];
+const KEYWORDS = ['login', 'verify', 'secure', 'update', 'account', 'wallet', 'password', 'bank', 'signin', 'confirm', 'suspend', 'unlock'];
+const TWO_PART_SLD = ['co', 'ac', 'go', 'or', 'net', 'web', 'sch', 'mil'];
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+// Ambil label utama domain, mis. "paypal" dari login.paypal.co.id
+function mainLabel(host) {
+  const labels = host.split('.');
+  if (labels.length < 2) return host;
+  const tld = labels[labels.length - 1], sld = labels[labels.length - 2];
+  if (tld.length === 2 && TWO_PART_SLD.includes(sld) && labels.length >= 3) return labels[labels.length - 3];
+  return sld;
+}
+function defang(raw) {
+  const m = raw.match(/^(https?):\/\/([^/?#]*)(.*)$/i);
+  if (!m) return raw.replace(/\./g, '[.]');
+  return m[1].toLowerCase().replace('http', 'hxxp') + '://' + m[2].replace(/\./g, '[.]') + m[3];
+}
+function analyzeURL(raw) {
+  raw = raw.trim();
+  if (!raw) return null;
+  const f = [];
+  let s = raw;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) { f.push(['Tanpa skema http/https', 5]); s = 'http://' + s; }
+  let u;
+  try { u = new URL(s); } catch { return { error: 'URL tidak valid. Periksa penulisannya.' }; }
+  const host = u.hostname.toLowerCase();
+  const path = (u.pathname + u.search).toLowerCase();
+  const labels = host.split('.');
+  const isIP = /^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(':');
+
+  if (u.protocol === 'http:') f.push(['Memakai HTTP (tidak terenkripsi)', 10]);
+  if (isIP) f.push(['Host berupa IP mentah', 25]);
+  if (/[^\x00-\x7F]/.test(raw)) f.push(['Karakter non-ASCII (kemungkinan homograph)', 20]);
+  else if (labels.some(l => l.startsWith('xn--'))) f.push(['Punycode/IDN (xn--) dipakai', 20]);
+  if (!isIP && labels.length - 2 > 3) f.push(['Subdomain berlebihan', 10]);
+  if (raw.length > 150) f.push(['URL sangat panjang (>150 karakter)', 10]);
+  else if (raw.length > 75) f.push(['URL panjang (>75 karakter)', 5]);
+  if (raw.includes('@')) f.push(['Karakter @ (bagian sebelumnya bisa menyesatkan)', 20]);
+  if ((host.match(/-/g) || []).length >= 3) f.push(['Terlalu banyak tanda - di host', 8]);
+  if (RISKY_TLD.includes(labels[labels.length - 1])) f.push(['TLD berisiko: .' + labels[labels.length - 1], 12]);
+
+  const kws = KEYWORDS.filter(k => host.includes(k) || path.includes(k));
+  if (kws.length) f.push(['Kata kunci phishing: ' + kws.join(', '), Math.min(18, 6 * kws.length)]);
+
+  const main = mainLabel(host);
+  const brandHit = BRANDS.find(b => (host.includes(b) && main !== b) || (path.includes(b) && main !== b));
+  if (brandHit) {
+    f.push(['Penyamaran merek "' + brandHit + '" di luar domain utama', 25]);
+  } else {
+    const typo = BRANDS.find(b => main.length >= 4 && lev(main, b) > 0 && lev(main, b) <= 2);
+    if (typo) f.push(['Mirip merek "' + typo + '" (typosquatting, jarak ' + lev(main, typo) + ')', 25]);
+  }
+
+  if (SHORTENERS.some(sh => host === sh || host.endsWith('.' + sh))) f.push(['Layanan pemendek URL', 15]);
+
+  for (const [k, v] of u.searchParams) {
+    if (/^(url|redirect|redirect_uri|next|continue|return|returnurl|dest|target|goto|to)$/i.test(k) && /https?:\/\//i.test(v)) {
+      f.push(['Redirect tersembunyi di parameter "' + k + '"', 15]);
+      break;
+    }
+  }
+  if (u.port && u.port !== '80' && u.port !== '443') f.push(['Port tidak standar: ' + u.port, 10]);
+  if ((raw.match(/%[0-9a-f]{2}/gi) || []).length > 5) f.push(['Pengkodean persen berlebihan', 8]);
+
+  const score = Math.min(100, f.reduce((s, [, w]) => s + w, 0));
+  const level = score < 25 ? 'Aman' : score < 55 ? 'Waspada' : 'Berbahaya';
+  const cls = score < 25 ? 'sev-ok' : score < 55 ? 'sev-mid' : 'sev-bad';
+  return { score, level, cls, findings: f, defanged: defang(s) };
+}
+function runURL() {
+  const r = analyzeURL($('#uIn').value);
+  const sc = $('#uScore'), lv = $('#uLevel'), df = $('#uDef'), fl = $('#uFind');
+  fl.replaceChildren();
+  if (!r) { sc.textContent = '--'; sc.className = 'gauge'; lv.textContent = 'Masukkan URL untuk diperiksa.'; df.textContent = ''; return; }
+  if (r.error) { sc.textContent = '--'; sc.className = 'gauge'; lv.textContent = r.error; df.textContent = ''; return; }
+  sc.textContent = r.score + ' / 100';
+  sc.className = 'gauge ' + r.cls;
+  typeInto(lv, 'Level: ' + r.level + '. Ini heuristik, bukan vonis final.', 10);
+  df.textContent = r.defanged;
+  if (!r.findings.length) fl.append(el('li', {}, 'Tidak ada temuan heuristik.'));
+  for (const [label, w] of r.findings) fl.append(el('li', {}, '+' + w + '  ' + label));
+}
+
+/* ===== TOOL 4: IP CHECKER ===== */
+const IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+const ip4ToInt = s => s.split('.').reduce((a, p) => ((a << 8) | (+p)) >>> 0, 0);
+const toIP = n => [24, 16, 8, 0].map(sh => (n >>> sh) & 255).join('.');
+function parseIPv6(s) {
+  if (!/^[0-9a-fA-F:]+$/.test(s) || s.includes(':::')) return null;
+  const dbl = s.split('::');
+  if (dbl.length > 2) return null;
+  const parts = p => (p === '' ? [] : p.split(':'));
+  const head = parts(dbl[0]), tail = dbl.length === 2 ? parts(dbl[1]) : [];
+  const all = [...head, ...tail];
+  if (dbl.length === 1 && all.length !== 8) return null;
+  if (dbl.length === 2 && all.length > 7) return null;
+  if (!all.every(g => /^[0-9a-fA-F]{1,4}$/.test(g))) return null;
+  const zeros = 8 - all.length;
+  const groups = [...head, ...Array(zeros).fill('0'), ...tail].map(g => parseInt(g, 16));
+  return groups.length === 8 ? groups : null;
+}
+function classify4(n) {
+  const table = [
+    [0x00000000, 0x00FFFFFF, 'Reserved (this network)', 'reserved'],
+    [0x0A000000, 0x0AFFFFFF, 'Privat (RFC1918)', 'privat'],
+    [0x64400000, 0x647FFFFF, 'CGNAT (RFC6598)', 'cgnat'],
+    [0x7F000000, 0x7FFFFFFF, 'Loopback', 'loopback'],
+    [0xA9FE0000, 0xA9FEFFFF, 'Link-local', 'link-local'],
+    [0xAC100000, 0xAC1FFFFF, 'Privat (RFC1918)', 'privat'],
+    [0xC0000200, 0xC00002FF, 'Dokumentasi (TEST-NET-1)', 'dokumentasi'],
+    [0xC0A80000, 0xC0A8FFFF, 'Privat (RFC1918)', 'privat'],
+    [0xC6336400, 0xC63364FF, 'Dokumentasi (TEST-NET-2)', 'dokumentasi'],
+    [0xCB007100, 0xCB0071FF, 'Dokumentasi (TEST-NET-3)', 'dokumentasi'],
+    [0xE0000000, 0xEFFFFFFF, 'Multicast', 'multicast'],
+    [0xF0000000, 0xFFFFFFFE, 'Reserved (cadangan)', 'reserved'],
+    [0xFFFFFFFF, 0xFFFFFFFF, 'Broadcast terbatas', 'reserved']
+  ];
+  for (const [a, b, label, kind] of table) if (n >= a && n <= b) return { label, kind };
+  return { label: 'Publik (unicast global)', kind: 'publik' };
+}
+function classify6(g) {
+  const zeroHigh = g.slice(0, 7).every(x => x === 0);
+  if (zeroHigh && g[7] === 0) return { label: 'Unspecified (::)', kind: 'reserved' };
+  if (zeroHigh && g[7] === 1) return { label: 'Loopback (::1)', kind: 'loopback' };
+  if ((g[0] & 0xffc0) === 0xfe80) return { label: 'Link-local', kind: 'link-local' };
+  if ((g[0] & 0xfe00) === 0xfc00) return { label: 'Unique local (privat)', kind: 'privat' };
+  if ((g[0] & 0xff00) === 0xff00) return { label: 'Multicast', kind: 'multicast' };
+  if (g[0] === 0x2001 && g[1] === 0x0db8) return { label: 'Dokumentasi', kind: 'dokumentasi' };
+  if ((g[0] & 0xe000) === 0x2000) return { label: 'Publik (global unicast)', kind: 'publik' };
+  return { label: 'Lainnya / tercadang', kind: 'reserved' };
+}
+function subnet(n, p) {
+  const mask = p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0;
+  const net = (n & mask) >>> 0;
+  const bc = (net | (~mask >>> 0)) >>> 0;
+  let first, last, count;
+  if (p >= 31) { first = net; last = bc; count = p === 32 ? 1 : 2; }
+  else { first = (net + 1) >>> 0; last = (bc - 1) >>> 0; count = 2 ** (32 - p) - 2; }
+  return { mask, net, bc, first, last, count };
+}
+function textMap(lat, lon) {
+  const W = 60, H = 16;
+  const x = Math.round((lon + 180) / 360 * (W - 1));
+  const y = Math.round((90 - lat) / 180 * (H - 1));
+  const rows = [];
+  for (let r = 0; r < H; r++) {
+    let line = '';
+    for (let c = 0; c < W; c++) {
+      if (r === y && c === x) line += '◉';
+      else line += (r % 4 === 0 || c % 10 === 0) ? '·' : ' ';
+    }
+    rows.push(line);
+  }
+  return rows.join('\n');
+}
+function ipFail(msg) {
+  const e = $('#iErr');
+  e.textContent = msg;
+  e.hidden = false;
+}
+async function analyzeIP() {
+  const raw = $('#iIn').value.trim();
+  $('#iErr').hidden = true;
+  ['#iInfo', '#iSub', '#iGeo'].forEach(id => $(id).replaceChildren());
+  $('#iMap').textContent = '';
+  $('#iSrc').textContent = '';
+  if (!raw) return ipFail('Masukkan alamat IPv4 atau IPv6.');
+
+  if (IPV4.test(raw)) {
+    const n = ip4ToInt(raw), c = classify4(n);
+    kv($('#iInfo'), [
+      ['Versi', 'IPv4'], ['Kelas / tipe', c.label],
+      ['Biner', n.toString(2).padStart(32, '0').match(/.{8}/g).join('.')],
+      ['Heksadesimal', '0x' + n.toString(16).padStart(8, '0')],
+      ['Desimal', n], ['Penulisan', raw]
+    ]);
+    let p = Number($('#iCidr').value);
+    if (!Number.isInteger(p) || p < 0 || p > 32) { p = 24; ipFail('CIDR harus 0–32. Memakai /24.'); }
+    const s = subnet(n, p);
+    kv($('#iSub'), [
+      ['Prefix', '/' + p], ['Netmask', toIP(s.mask)], ['Network', toIP(s.net)],
+      ['Broadcast', toIP(s.bc)], ['Host pertama', toIP(s.first)], ['Host terakhir', toIP(s.last)],
+      ['Jumlah host', s.count.toLocaleString('id-ID')]
+    ]);
+    if (c.kind !== 'publik') return kv($('#iGeo'), [['Geolokasi', 'Tidak dicari. IP privat atau reserved tidak dikirim ke layanan publik.']]);
+    return lookupGeo(raw);
+  }
+
+  const g = parseIPv6(raw);
+  if (!g) return ipFail('Format IP tidak valid. Contoh IPv4: 203.0.113.5, IPv6: 2001:db8::1');
+  const c = classify6(g);
+  kv($('#iInfo'), [
+    ['Versi', 'IPv6'], ['Kelas / tipe', c.label],
+    ['Bentuk lengkap', g.map(x => x.toString(16).padStart(4, '0')).join(':')],
+    ['Penulisan', raw]
+  ]);
+  kv($('#iSub'), [['Catatan', 'Kalkulator CIDR di sini hanya untuk IPv4.']]);
+  if (c.kind !== 'publik') return kv($('#iGeo'), [['Geolokasi', 'Tidak dicari. IP privat atau reserved tidak dikirim ke layanan publik.']]);
+  return lookupGeo(raw);
+}
+async function lookupGeo(ip) {
+  kv($('#iGeo'), [['Status', 'Mengambil data dari layanan pihak ketiga...']]);
+  try {
+    const j = await geo(ip);
+    const lat = typeof j.latitude === 'number' ? j.latitude : null;
+    const lon = typeof j.longitude === 'number' ? j.longitude : null;
+    kv($('#iGeo'), [
+      ['IP', j.ip], ['Negara', j.country], ['Kota', j.city],
+      ['Koordinat (perkiraan)', lat !== null ? lat + ', ' + lon : '-'],
+      ['ISP', j.connection && j.connection.isp],
+      ['ASN', j.connection && j.connection.asn ? 'AS' + j.connection.asn : '-'],
+      ['Organisasi', j.connection && j.connection.org],
+      ['Reverse DNS', 'Tidak tersedia dari layanan ini']
+    ]);
+    if (lat !== null && lon !== null) {
+      $('#iMap').textContent = textMap(lat, lon);
+      $('#iSrc').replaceChildren(
+        document.createTextNode('Sumber: ipwho.is · '),
+        el('a', { href: 'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '#map=6/' + lat + '/' + lon, target: '_blank', rel: 'noopener noreferrer' }, 'Lihat di OpenStreetMap'),
+        document.createTextNode(' (peta teks hanya perkiraan)')
+      );
+    } else {
+      $('#iSrc').textContent = 'Sumber: ipwho.is';
+    }
+  } catch (e) {
+    kv($('#iGeo'), [['Status', e.message]]);
+  }
+}
+async function checkMyIP() {
+  $('#iErr').hidden = true;
+  try {
+    const j = await geo('');
+    $('#iIn').value = j.ip;
+    analyzeIP();
+  } catch (e) {
+    ipFail(e.message);
+  }
+}
+
+/* ===== Pemasangan event ===== */
+function wire() {
+  $('#pPreset').addEventListener('change', e => { $('#customRow').hidden = e.target.value !== 'custom'; });
+  $('#pRun').addEventListener('click', runScan);
+  $('#pCsv').addEventListener('click', () => exportScan('csv'));
+  $('#pTxt').addEventListener('click', () => exportScan('txt'));
+
+  $('#mRefresh').addEventListener('click', loadMy);
+  $('#mCopy').addEventListener('click', copyMy);
+
+  $('#uRun').addEventListener('click', runURL);
+  $('#uIn').addEventListener('keydown', e => { if (e.key === 'Enter') runURL(); });
+  $('#uEx').addEventListener('click', () => { $('#uIn').value = 'http://paypa1-secure.account-verify.top/login?next=https://example.net'; runURL(); });
+  $('#uCopy').addEventListener('click', () => copyText($('#uDef').textContent));
+
+  $('#iRun').addEventListener('click', analyzeIP);
+  $('#iIn').addEventListener('keydown', e => { if (e.key === 'Enter') analyzeIP(); });
+  $('#iMe').addEventListener('click', checkMyIP);
+  $('#iEx').addEventListener('click', () => { $('#iIn').value = '8.8.8.8'; $('#iCidr').value = 24; analyzeIP(); });
+}
+
+window.addEventListener('hashchange', route);
+wire();
+route();
+boot();
+</script>
+</body>
+</html>
