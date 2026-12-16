@@ -1,8 +1,83 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Cyber Security Toolkit</title><link rel="stylesheet" href="style.css"></head>
-<body><div class="app"><div><header><h1>Cyber Security Toolkit</h1><span class="local">Diproses lokal di browser Anda</span></header>
-<main><p class="lead">Pilih tool. Setiap tool berdiri sendiri dan hanya memuat kodenya sendiri.</p>
-<div class="grid two"><a class="card tile" href="encoder.html"><strong>Encoder/Decoder</strong></a><a class="card tile" href="headers.html"><strong>Security Headers</strong></a><a class="card tile" href="csp.html"><strong>CSP Builder</strong></a><a class="card tile" href="email.html"><strong>Email Header</strong></a><a class="card tile" href="cvss.html"><strong>CVSS Calculator</strong></a><a class="card tile" href="totp.html"><strong>TOTP</strong></a><a class="card tile" href="cert.html"><strong>CSR / X.509</strong></a></div></main>
-<footer>Tool ini untuk edukasi dan pengecekan awal. Bukan pengganti audit keamanan profesional.</footer></div></div></body></html>
+<title>Cyber Security Toolkit</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="hub">
+<div class="app"><div>
+<header>
+  <h1><a href="../index.html" class="home">Cyber Security Toolkit</a></h1>
+  <span class="local">Diproses lokal di browser Anda</span>
+</header>
+<main>
+  <section class="hero">
+    <span class="pill">7 TOOLS · CYBERPUNK EDITION</span>
+    <h2 class="big">KEAMANAN<span class="cur">_</span></h2>
+    <p class="lead">Satu toolkit untuk cek header, email, sertifikat, dan kode OTP. Semua diproses di browser Anda, tanpa server.</p>
+    <a class="ob hero-btn" href="encoder.html">COBA ENCODER →</a>
+  </section>
+  <div class="browse"><span class="prompt">&gt;_</span> Browse tools <span class="count">[07]</span></div>
+  <div class="tgrid">
+<a class="tcard" href="encoder.html">
+  <span class="ic" aria-hidden="true">⇄</span>
+  <span class="meta">01 — SECURITY</span>
+  <span class="ttl">Encoder/Decoder</span>
+  <span class="dsc">Base64, Base64URL, URL, HTML entities, dan Hex dengan dukungan UTF-8.</span>
+  <span class="ob">OPEN TOOL</span>
+</a>
+<a class="tcard" href="headers.html">
+  <span class="ic" aria-hidden="true">◈</span>
+  <span class="meta">02 — SECURITY</span>
+  <span class="ttl">Security Headers</span>
+  <span class="dsc">Nilai header keamanan (HSTS, CSP, clickjacking, dll) dari header mentah.</span>
+  <span class="ob">OPEN TOOL</span>
+</a>
+<a class="tcard" href="csp.html">
+  <span class="ic" aria-hidden="true">◧</span>
+  <span class="meta">03 — SECURITY</span>
+  <span class="ttl">CSP Builder</span>
+  <span class="dsc">Susun CSP dengan preset, lalu audit direktif yang tidak aman.</span>
+  <span class="ob">OPEN TOOL</span>
+</a>
+<a class="tcard" href="email.html">
+  <span class="ic" aria-hidden="true">✉</span>
+  <span class="meta">04 — SECURITY</span>
+  <span class="ttl">Email Header</span>
+  <span class="dsc">Jalur pengiriman, SPF/DKIM/DMARC, dan sinyal phishing dari header email.</span>
+  <span class="ob">OPEN TOOL</span>
+</a>
+<a class="tcard" href="cvss.html">
+  <span class="ic" aria-hidden="true">∑</span>
+  <span class="meta">05 — SECURITY</span>
+  <span class="ttl">CVSS Calculator</span>
+  <span class="dsc">Hitung CVSS v3.1 Base dan Temporal, lengkap dengan vector string.</span>
+  <span class="ob">OPEN TOOL</span>
+</a>
+<a class="tcard" href="totp.html">
+  <span class="ic" aria-hidden="true">◷</span>
+  <span class="meta">06 — SECURITY</span>
+  <span class="ttl">TOTP</span>
+  <span class="dsc">Kode TOTP RFC 6238 dengan Web Crypto. Secret tidak disimpan.</span>
+  <span class="ob">OPEN TOOL</span>
+</a>
+<a class="tcard" href="cert.html">
+  <span class="ic" aria-hidden="true">⌘</span>
+  <span class="meta">07 — SECURITY</span>
+  <span class="ttl">CSR / X.509</span>
+  <span class="dsc">Decode sertifikat dan CSR dari PEM, termasuk SAN dan fingerprint.</span>
+  <span class="ob">OPEN TOOL</span>
+</a>
+  </div>
+</main>
+<footer>
+  <span>CYBER SECURITY TOOLKIT // LOKAL</span>
+  <span>7 TOOLS • GRATIS • TANPA INSTALL</span>
+  <p>Tool ini untuk edukasi dan pengecekan awal. Bukan pengganti audit keamanan profesional.</p>
+</footer>
+</div></div>
+</body>
+</html>
