@@ -124,8 +124,15 @@ window.addEventListener('pagehide', () => { if (teardown) teardown(); });
 // Dipanggil dari file tool: pasang hasil render ke <main>
 function mount(render) {
   const main = $('#main');
-  main.replaceChildren(render());
-  main.querySelector('h2')?.focus({ preventScroll: true });
+  try {
+    main.replaceChildren(render());
+    main.querySelector('h2')?.focus({ preventScroll: true });
+  } catch (e) {
+    // Jangan biarkan halaman kosong diam-diam: tampilkan penyebab error
+    main.replaceChildren(el('div', { class: 'card', role: 'alert' },
+      el('h3', { class: 'bad' }, 'Tool gagal dimuat'),
+      el('p', { class: 'mono' }, String(e && e.message ? e.message : e))));
+  }
 }
 
 function buildNav() {
