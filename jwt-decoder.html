@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- JWT_DECODER_BUILD v1.0 - standalone, cyberpunk -->
+<title>JWT Decoder — Cyberpunk Utility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04050d;--surface:#0a0d1f;--surface2:#11142b;--line:#232a55;--cyan:#00f0ff;--magenta:#ff2d95;--yellow:#faff00;--violet:#8b5cff;--green:#00ff9d;--text:#eaf6ff;--muted:#8b96c5}
+*{box-sizing:border-box}html{scrollbar-color:#00f0ff #0a0d1f}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Rajdhani',system-ui,sans-serif;overflow-x:clip}
+.font-display{font-family:'Orbitron',sans-serif}.font-mono2{font-family:'JetBrains Mono',monospace}
+.cyber-grid{background-image:linear-gradient(rgba(0,240,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.055) 1px,transparent 1px);background-size:36px 36px}
+.clip-tag{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.clip-card{clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.clip-btn{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.blink{animation:blink 1.2s infinite}@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.wrap{max-width:1480px;margin:0 auto;padding:0 12px}@media(min-width:640px){.wrap{padding:0 20px}}
+header{position:sticky;top:0;z-index:30;background:rgba(4,5,13,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.header-in{height:68px;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;background:var(--yellow);color:#000;display:grid;place-items:center;font-family:'Orbitron';font-weight:900;font-size:16px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.back{border:1px solid rgba(255,255,255,.2);color:var(--text);background:transparent;padding:8px 14px;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}.back:hover{border-color:var(--cyan);color:var(--cyan)}
+.badge{font-family:'JetBrains Mono';font-size:11px;letter-spacing:.15em;padding:5px 10px;border:1px solid var(--cyan);color:var(--cyan)}
+.hero{padding:22px 0 14px;display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+.hero h1{font-family:'Orbitron';font-size:clamp(30px,5.5vw,52px);line-height:.92;margin:0}.hero h1 span{color:var(--yellow)}
+.hero p{color:var(--muted);margin:8px 0 0;max-width:680px;font-size:16px;line-height:1.5}
+.grid{display:grid;gap:16px;padding-bottom:28px}@media(min-width:1024px){.grid{grid-template-columns:1.1fr 1fr;align-items:start}}
+.panel{background:var(--surface);border:1px solid var(--line);padding:14px}
+.panel h2{font-family:'Orbitron';font-size:14px;letter-spacing:.18em;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}.panel h2 i{font-style:normal;color:var(--cyan);font-family:'JetBrains Mono';font-size:11px}
+label.lbl{font-size:13px;color:var(--muted);display:block;margin:14px 0 6px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}label.lbl:first-child{margin-top:0}
+textarea,input[type=text],input[type=password]{width:100%;background:#000;border:1px solid var(--line);color:var(--text);padding:12px;font-family:'JetBrains Mono';font-size:13px;line-height:1.6}
+textarea:focus,input:focus{outline:none;border-color:var(--cyan)}
+textarea{resize:vertical;min-height:130px;word-break:break-all}
+.btn{border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--text);padding:11px 16px;font-weight:800;cursor:pointer;font-family:'Rajdhani';font-size:15px}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-primary{background:var(--yellow);color:#000;border-color:var(--yellow)}.btn-cyan{background:var(--cyan);color:#000;border-color:var(--cyan)}.btn-magenta{background:var(--magenta);color:#fff;border-color:var(--magenta)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.part{flex:1;min-width:120px;border:1px solid var(--line);padding:10px;background:#080a1a}.part b{font-size:12px;letter-spacing:.12em}.part span{display:block;font-family:'JetBrains Mono';font-size:11px;color:var(--muted);margin-top:4px;word-break:break-all}
+.part.header{border-color:var(--magenta)}.part.header b{color:var(--magenta)}
+.part.payload{border-color:var(--cyan)}.part.payload b{color:var(--cyan)}
+.part.signature{border-color:var(--yellow)}.part.signature b{color:var(--yellow)}
+pre{background:#000;border:1px solid var(--line);padding:12px;overflow:auto;font-family:'JetBrains Mono';font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:320px;margin:0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kv div{background:#080a1a;border:1px solid var(--line);padding:10px}.kv b{display:block;font-size:12px;letter-spacing:.1em;color:var(--muted)}.kv span{font-family:'JetBrains Mono';font-size:14px;font-weight:700}
+.status{padding:10px 12px;font-weight:800;font-family:'JetBrains Mono';font-size:13px;border:1px solid var(--line);margin-top:12px}
+.status.ok{border-color:var(--green);color:var(--green);background:rgba(0,255,157,.08)}
+.status.warn{border-color:var(--yellow);color:var(--yellow);background:rgba(250,255,0,.08)}
+.status.bad{border-color:var(--magenta);color:var(--magenta);background:rgba(255,45,149,.1)}
+.check{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);background:#080a1a;font-size:14px}
+.check.ok{border-color:rgba(0,255,157,.5)}.check.bad{border-color:rgba(255,45,149,.5)}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#00ff9d;color:#000;padding:10px 16px;font-weight:800;z-index:99;display:none}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+kbd{border:1px solid rgba(255,255,255,.25);padding:2px 6px;font-family:'JetBrains Mono';font-size:11px}
+.token-preview{font-family:'JetBrains Mono';font-size:12px;line-height:1.7;word-break:break-all;background:#000;border:1px solid var(--line);padding:12px;min-height:60px}
+.t-h{color:var(--magenta)}.t-p{color:var(--cyan)}.t-s{color:var(--yellow)}.t-d{color:#fff}
+</style>
+</head>
+<body class="cyber-grid">
+<header><div class="wrap header-in">
+<div class="logo">JWT</div>
+<div style="line-height:1"><div class="font-display" style="font-weight:900;letter-spacing:.12em">JWT DECODER <span style="color:var(--yellow)">//</span> UTILITY</div><div class="font-mono2" style="font-size:11px;color:var(--muted);letter-spacing:.15em">DECODE HEADER • PAYLOAD • SIGNATURE — 100% DI BROWSER</div></div>
+<div style="margin-left:auto;display:flex;gap:8px;align-items:center"><span class="badge clip-tag">NO UPLOAD</span><a class="back clip-btn" href="index.html">CYBERKIT</a></div>
+</div></header>
+<main class="wrap">
+<div class="hero"><div>
+<div class="font-mono2" style="color:var(--cyan);letter-spacing:.3em;font-size:12px">MENU UTILITY • TOKEN • HS256 VERIFY</div>
+<h1>JWT <span>DECODER</span></h1>
+<p>Paste token-mu, langsung kebongkar header & payload-nya. Cek <b style="color:var(--yellow)">exp / kadaluarsa</b>, verifikasi signature HS256 pake secret, tanpa token dikirim ke server.</p>
+</div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge clip-tag">HEADER = PINK</span><span class="badge clip-tag" style="border-color:var(--cyan);color:var(--cyan)">PAYLOAD = CYAN</span><span class="badge clip-tag" style="border-color:var(--yellow);color:var(--yellow)">SIGNATURE = KUNING</span></div></div>
+
+<div class="grid">
+<section class="panel clip-card">
+<h2><span>01 // INPUT TOKEN</span><i>PASTE & DECODE</i></h2>
+<label class="lbl">Token JWT</label>
+<textarea id="tokenInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6Ik1hcyBBemlzIiwiZXhwIjoxNzkwMDAwMDAwfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"></textarea>
+<div class="token-preview" id="tokenPreview"><span style="color:var(--muted)">Preview token berwarna bakal muncul di sini...</span></div>
+<div class="controls">
+<button class="btn btn-primary clip-btn" id="btnDecode">▶ DECODE</button>
+<button class="btn clip-btn" id="btnExample">CONTOH TOKEN</button>
+<button class="btn clip-btn" id="btnPaste">PASTE</button>
+<button class="btn clip-btn" id="btnClear">CLEAR</button>
+</div>
+<label class="lbl">Secret untuk verifikasi HS256 (opsional)</label>
+<input type="password" id="secretInput" placeholder="your-256-bit-secret — kosongkan kalau cuma mau decode" />
+<div class="controls"><button class="btn btn-cyan clip-btn" id="btnVerify">✓ VERIFIKASI SIGNATURE</button><button class="btn clip-btn" id="btnToggleSecret">LIHAT SECRET</button></div>
+<div class="status warn" id="verifyStatus" style="display:none"></div>
+<p class="note" style="margin-top:12px">Decoder ini <b>tidak membuktikan token asli</b> kalau signature tidak diverifikasi. Decode tok = baca isi. Verifikasi = buktikan token tidak diubah + secret-nya bener. Jangan paste token produksi / asli ke tool online sembarangan — di sini aman karena 100% lokal.</p>
+</section>
+
+<section style="display:grid;gap:16px;align-content:start">
+<section class="panel clip-card">
+<h2><span>02 // HASIL DECODE</span><i id="tokenStatus">BELUM ADA TOKEN</i></h2>
+<div class="parts">
+<div class="part header"><b>HEADER</b><span id="partHeader">—</span></div>
+<div class="part payload"><b>PAYLOAD</b><span id="partPayload">—</span></div>
+<div class="part signature"><b>SIGNATURE</b><span id="partSignature">—</span></div>
+</div>
+<div class="kv">
+<div><b>ALG</b><span id="kvAlg">—</span></div>
+<div><b>TYPE</b><span id="kvTyp">—</span></div>
+<div><b>EXPIRES (EXP)</b><span id="kvExp">—</span></div>
+<div><b>ISSUED (IAT)</b><span id="kvIat">—</span></div>
+</div>
+<div class="status warn" id="expStatus">Paste token untuk lihat status kadaluarsa.</div>
+</section>
+
+<section class="panel clip-card">
+<h2><span>03 // HEADER JSON</span><button class="btn" style="padding:6px 10px;font-size:12px" data-copy="headerOut">COPY</button></h2>
+<pre id="headerOut">—</pre>
+</section>
+<section class="panel clip-card">
+<h2><span>04 // PAYLOAD JSON</span><button class="btn" style="padding:6px 10px;font-size:12px" data-copy="payloadOut">COPY</button></h2>
+<pre id="payloadOut">—</pre>
+</section>
+</section>
+</div>
+<footer><span>JWT DECODER • Bagian dari menu <b style="color:var(--yellow)">Utility</b> — <a href="index.html" style="color:var(--cyan)">index.html</a></span><span class="font-mono2">100% CLIENT-SIDE • HS256</span></footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const tokenInput=$('tokenInput'), tokenPreview=$('tokenPreview');
+function toast(m){const t=$('toast');t.textContent='✓ '+m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function b64urlToStr(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';try{return decodeURIComponent(escape(atob(s)))}catch(e){return atob(s)}}
+function fmtTime(sec){if(!sec)return '—';const d=new Date(sec*1000);return d.toLocaleString('id-ID')+' • '+sec;}
+function updatePreview(){
+  const v=tokenInput.value.trim();
+  if(!v){tokenPreview.innerHTML='<span style="color:var(--muted)">Preview token berwarna bakal muncul di sini...</span>';return;}
+  const parts=v.split('.');
+  if(parts.length!==3){tokenPreview.innerHTML='<span style="color:var(--magenta)">Format salah — JWT harus 3 bagian dipisah titik: header.payload.signature</span>';return;}
+  tokenPreview.innerHTML=`<span class="t-h">${parts[0]}</span><span class="t-d">.</span><span class="t-p">${parts[1]}</span><span class="t-d">.</span><span class="t-s">${parts[2]}</span>`;
+}
+function decode(){
+  const raw=tokenInput.value.trim();
+  if(!raw){$('tokenStatus').textContent='TOKEN KOSONG';return;}
+  const parts=raw.split('.');
+  if(parts.length!==3){$('expStatus').className='status bad';$('expStatus').textContent='Format salah — harus header.payload.signature';$('tokenStatus').textContent='INVALID';return;}
+  try{
+    const header=JSON.parse(b64urlToStr(parts[0]));
+    const payload=JSON.parse(b64urlToStr(parts[1]));
+    $('headerOut').textContent=JSON.stringify(header,null,2);
+    $('payloadOut').textContent=JSON.stringify(payload,null,2);
+    $('partHeader').textContent=parts[0].slice(0,28)+'…';
+    $('partPayload').textContent=parts[1].slice(0,28)+'…';
+    $('partSignature').textContent=parts[2].slice(0,28)+'…';
+    $('kvAlg').textContent=header.alg||'—';
+    $('kvTyp').textContent=header.typ||'—';
+    $('kvExp').textContent=payload.exp?fmtTime(payload.exp):'Tidak ada exp (tidak kadaluarsa)';
+    $('kvIat').textContent=payload.iat?fmtTime(payload.iat):'—';
+    $('tokenStatus').textContent='DECODED • '+parts.length+' PARTS';
+    if(payload.exp){
+      const now=Math.floor(Date.now()/1000);const diff=payload.exp-now;
+      if(diff<0){$('expStatus').className='status bad';$('expStatus').textContent='TOKEN KADALUARSA '+Math.abs(Math.floor(diff/60))+' menit lalu ('+fmtTime(payload.exp)+')';}
+      else if(diff<3600){$('expStatus').className='status warn';$('expStatus').textContent='HAMPIR KADALUARSA — sisa '+Math.floor(diff/60)+' menit ('+fmtTime(payload.exp)+')';}
+      else{$('expStatus').className='status ok';$('expStatus').textContent='TOKEN MASIH AKTIF — sisa '+Math.floor(diff/3600)+' jam '+Math.floor((diff%3600)/60)+' menit, exp '+fmtTime(payload.exp);}
+    } else {$('expStatus').className='status warn';$('expStatus').textContent='Token ini tidak punya exp — tidak akan kadaluarsa otomatis.';}
+    toast('Token berhasil di-decode');
+  }catch(e){$('expStatus').className='status bad';$('expStatus').textContent='Gagal decode: '+e.message;$('tokenStatus').textContent='ERROR';}
+}
+async function verify(){
+  const raw=tokenInput.value.trim();const secret=$('secretInput').value;
+  const box=$('verifyStatus');box.style.display='block';
+  if(!secret){box.className='status warn';box.textContent='Isi secret dulu untuk verifikasi.';return;}
+  const parts=raw.split('.');if(parts.length!==3){box.className='status bad';box.textContent=' Token tidak valid.';return;}
+  try{
+    const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+    const data=enc.encode(parts[0]+'.'+parts[1]);
+    const sigB64=parts[2].replace(/-/g,'+').replace(/_/g,'/');
+    const sigBytes=Uint8Array.from(atob(sigB64),c=>c.charCodeAt(0));
+    const ok=await crypto.subtle.verify('HMAC',key,sigBytes,data);
+    if(ok){box.className='status ok';box.textContent='SIGNATURE VALID — token tidak diubah & secret cocok (HS256).';}
+    else{box.className='status bad';box.textContent=' SIGNATURE TIDAK VALID — token diubah / secret salah.';}
+  }catch(e){box.className='status bad';box.textContent=' Gagal verifikasi: '+e.message;}
+}
+const EXAMPLE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6Ik1hcyBBemlzIiwiaWF0IjoxNzY2MjM5MjAwLCJleHAiOjE3OTAwMDAwMDB9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+$('btnDecode').onclick=decode;
+$('btnExample').onclick=()=>{tokenInput.value=EXAMPLE;updatePreview();decode();};
+$('btnClear').onclick=()=>{tokenInput.value='';$('secretInput').value='';updatePreview();$('headerOut').textContent='—';$('payloadOut').textContent='—';$('expStatus').textContent='Paste token untuk lihat status kadaluarsa.';$('expStatus').className='status warn';};
+$('btnPaste').onclick=async()=>{try{tokenInput.value=await navigator.clipboard.readText();updatePreview();decode();}catch(e){toast('Gagal paste — paste manual (Ctrl+V)');}};
+$('btnVerify').onclick=verify;
+$('btnToggleSecret').onclick=()=>{const s=$('secretInput');s.type=s.type==='password'?'text':'password';};
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.copy);navigator.clipboard.writeText(el.textContent).then(()=>toast('Disalin!'));});
+tokenInput.addEventListener('input',updatePreview);
+tokenInput.addEventListener('input',()=>{if(tokenInput.value.trim().split('.').length===3)decode();});
+</script>
+</body>
+</html>
