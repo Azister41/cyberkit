@@ -263,8 +263,22 @@ function dilate(m, r) {
   return o;
 }
 
+// rasio lebar/tinggi kotak pembatas sebuah mask
+function bboxAspect(m) {
+  let x0 = S, y0 = S, x1 = -1, y1 = -1;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (m[y * S + x]) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return 1;
+  return (x1 - x0 + 1) / (y1 - y0 + 1);
+}
+
 function similarity(U, I) {
-  const dU = dilate(U, 2), dI = dilate(I, 2);
+  // dilasi lebih kecil (1 sel) supaya bentuk yang berbeda tidak lolos
+  const dU = dilate(U, 1), dI = dilate(I, 1);
   let sU = 0, sI = 0, a = 0, b = 0;
   for (let i = 0; i < S * S; i++) {
     if (U[i]) { sU++; if (dI[i]) a++; }
@@ -272,7 +286,11 @@ function similarity(U, I) {
   }
   if (!sU || !sI) return 0;
   const P = a / sU, R = b / sI;
-  return P + R ? (2 * P * R) / (P + R) : 0;
+  const f = P + R ? (2 * P * R) / (P + R) : 0;
+  // hukum ikon yang proporsinya jauh berbeda (misal hati vs map-pin yang lebih tinggi)
+  const aU = bboxAspect(U), aI = bboxAspect(I);
+  const ratio = Math.min(aU, aI) / Math.max(aU, aI);
+  return f * Math.sqrt(ratio);
 }
 
 // ---------- ikon: siapkan mask sekali ----------
